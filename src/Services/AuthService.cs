@@ -96,11 +96,13 @@ public sealed class AuthService
         _membershipCache.Put(user.Id, tenants);
         // REQ-2026-023 live 回归（2026-10-11 五目标 401 指纹）：密码登录用户落
         // directory（镜像 SsoCallback Upsert 链）——Me/SwitchTenant 的 ResolveUser
-        // 按 sub=saas user id 解析，不落目录必 unknown user 401。email 缺失降级
-        // username 作 upsert 键（与 SsoCallback 的 email 主键约定同形）。
+        // 按 sub=saas user id 解析，不落目录必 unknown user 401。5.120 家族裁定：
+        // upsert 首选 username（login/me 自洽，回 9 月基线），email 缺失才降级——
+        // 目录 Upsert 第二参兼作键与 username，email-first 曾让 me 报 email 而
+        // login 报 username（CT 627/628）。
         _directory.Upsert(
             user.Id,
-            FirstNonEmpty(saasUser.Email, user.Username) ?? user.Username,
+            FirstNonEmpty(user.Username, saasUser.Email) ?? user.Username,
             user.DisplayName,
             user.RoleCode);
         // 2026-09-16 Phase 2 测试切真（T11 live 首跑实证）+ REQ-2026-023：token 带 tenant_id

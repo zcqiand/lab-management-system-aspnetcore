@@ -245,6 +245,9 @@ public class AuthServiceLoginProxyTest
         var me = svc.Me(new Dictionary<string, object> { ["sub"] = sub });
         Assert.Equal(tid, me.Tenants[0].TenantId);
         Assert.Equal(res.Tenants.Count, me.Tenants.Count);
+        // 5.120 家族裁定：login/me username 自洽（修前 email-first upsert 让 me 报
+        // alice@saas.local、login 报 alice——CT 627/628 分叉根源）
+        Assert.Equal(res.User!.Username, me.User!.Username);
 
         // SwitchTenant：登录响应里的租户可切 → 200 + 3 段真 JWT
         var switched = svc.SwitchTenant(
