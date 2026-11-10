@@ -1,11 +1,11 @@
-# CLAUDE.md — 实验室管理系统ASP.NET-Core后端
+# CLAUDE.md — 建筑工程实验室管理系统ASP.NET-Core后端
 
 > 书稿配套仓 + harness 门禁仓双身份。入口，不是手册。L0 门强制上限 60 行。
 > 本仓为《（书稿信息待补）》案例（待补）的可运行配套工程，是书稿代码块的 **source of truth**。
 
 ## 1. 项目定位
 
-实验室管理系统的 C# 后端（与 springboot 仓对称的真实后端镜像）。
+建筑工程实验室管理系统的 C# 后端（与 springboot 仓对称的真实后端镜像）。
 NSwag 读 shared 仓 OpenAPI 生成 abstract Controllers；手写 partial 实现类承接业务逻辑。
 DB-First 消费层（ADR-0025/0033）：schema 真源 = shared `src/db/schema.ts`，本仓只读不写、
 禁 EF Migrations；漂移防线 = `bash scripts/sync-db.sh`（LabDbContextSchemaTest + marker）。

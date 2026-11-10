@@ -1,4 +1,4 @@
-# 实验室管理系统 · ASP.NET Core 后端
+# 建筑工程实验室管理系统 · ASP.NET Core 后端
 
 建筑工程实验室管理系统的 C# 后端 —— NSwag codegen abstract Controllers + 手写 partial 实现（属于 lab 多栈家族）。
 
@@ -48,7 +48,7 @@ dotnet run --project src           # 本地起服务
 | 27 | JWT 与 API 鉴权 | `src/Controllers/Implementation/AuthController.cs` |
 | 30 | 单元测试：xUnit 与 Moq | `src/Controllers/Implementation/ContractController.cs` |
 | 32 | Spring Boot ↔ ASP.NET Core 对照 | `src/Controllers/Implementation/AuthController.cs` |
-| 33 | 贯穿项目启动：实验室管理系统架构设计 | `src/Controllers/Implementation/AuthController.cs` |
+| 33 | 贯穿项目启动：建筑工程实验室管理系统架构设计 | `src/Controllers/Implementation/AuthController.cs` |
 | 34 | 领域建模与数据库落地 | `src/Controllers/Implementation/ContractController.cs` + `src/Controllers/Implementation/DictionaryController.cs` + `src/Persistence/LabDbContext.cs` |
 | 35 | 业务模块开发：预约与设备管理 | `src/Controllers/Implementation/ContractController.cs` + `src/Persistence/EfFlowStore.cs` + `src/Controllers/Implementation/CatalogController.cs` + `src/Controllers/Implementation/SummaryController.cs` |
 | 36 | 前后端协作：REST 契约与前端对接 | `src/Controllers/Implementation/ContractController.cs` + `src/Controllers/Implementation/DictionaryController.cs` |
