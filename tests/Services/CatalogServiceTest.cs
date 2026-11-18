@@ -306,7 +306,7 @@ public class CatalogServiceTest
 
         service.DeleteBrand(Tenant, "HRB400");
 
-        var row = requirements.Find(Tenant, "OBJ", "PARAM", "STD");
+        var row = requirements.Find("OBJ", "PARAM", "STD");
         Assert.NotNull(row);
         Assert.Equal(string.Empty, row!.Brand); // FK SET NULL
     }

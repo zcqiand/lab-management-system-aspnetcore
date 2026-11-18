@@ -41,15 +41,14 @@ public sealed class EfMethodStore(LabDbContext db) : IMethodStore
 public sealed class EfRequirementStore(LabDbContext db) : IRequirementStore
 {
     public IReadOnlyList<TechnicalRequirement> Filter(
-        string tenantId, string? objectCode, string? parameterCode, string? standardCode,
+        string? objectCode, string? parameterCode, string? standardCode,
         RequirementVerificationStatus? status) =>
-        BuildFilterQuery(db, tenantId, objectCode, parameterCode, standardCode, status).ToList();
+        BuildFilterQuery(db, objectCode, parameterCode, standardCode, status).ToList();
 
     internal static IQueryable<TechnicalRequirement> BuildFilterQuery(
-        LabDbContext db, string tenantId, string? objectCode, string? parameterCode, string? standardCode,
+        LabDbContext db, string? objectCode, string? parameterCode, string? standardCode,
         RequirementVerificationStatus? status) =>
         db.TechnicalRequirements
-            .Where(t => t.TenantId == tenantId)
             .Where(t => objectCode == null || objectCode == "" || t.InspectionObjectCode == objectCode)
             .Where(t => parameterCode == null || parameterCode == "" || t.InspectionParameterCode == parameterCode)
             .Where(t => standardCode == null || standardCode == "" || t.JudgmentStandardCode == standardCode)
@@ -64,14 +63,12 @@ public sealed class EfRequirementStore(LabDbContext db) : IRequirementStore
             .ThenBy(t => t.Grade)
             .ThenBy(t => t.Sieve);
 
-    // SQL PK = 8 列（三业务键 + 变体族，V020 镜像 SSOT；tenant_id 不在 PK，V012 隔离列走 WHERE）。
-    // 三键接口 = 精确命中变体族 '' 行（'' 哨兵=不限维度；现库变体行全 ''，行级即族级；
+    // SQL PK = 8 列（三业务键 + 变体族，V020 镜像 SSOT；tenant_id 已摘——2026-11-09 人裁
+    // tech_req 归全局共享，DB 无列，账 11 收链）。
     // 三键接口 = 精确命中变体族 '' 行（'' 哨兵=不限维度；现库变体行全 ''，行级即族级；
     // 变体行族级语义无消费方，不顺手做——spring 同裁定）。Find 第 4 实参=HasKeys 序的 brand 位。
-    public TechnicalRequirement? Find(string tenantId, string objectCode, string parameterCode, string standardCode) =>
-        db.TechnicalRequirements.Find(objectCode, parameterCode, standardCode, "") is { } t && t.TenantId == tenantId
-            ? t
-            : null;
+    public TechnicalRequirement? Find(string objectCode, string parameterCode, string standardCode) =>
+        db.TechnicalRequirements.Find(objectCode, parameterCode, standardCode, "");
 
     public void Save(TechnicalRequirement t) =>
         EfStoreOps.Upsert(db, db.TechnicalRequirements, t,
@@ -84,10 +81,10 @@ public sealed class EfRequirementStore(LabDbContext db) : IRequirementStore
                 && x.Grade == t.Grade
                 && x.Sieve == t.Sieve);
 
-    public bool Delete(string tenantId, string objectCode, string parameterCode, string standardCode)
+    public bool Delete(string objectCode, string parameterCode, string standardCode)
     {
         var existing = db.TechnicalRequirements.Find(objectCode, parameterCode, standardCode, "");
-        if (existing is null || existing.TenantId != tenantId)
+        if (existing is null)
         {
             return false;
         }

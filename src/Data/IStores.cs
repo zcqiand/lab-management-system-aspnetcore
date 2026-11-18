@@ -42,12 +42,13 @@ public interface IMethodStore
 
 public interface IRequirementStore
 {
+    // 无 tenant 面（2026-11-09 人裁 tech_req 归全局共享，DB 无 tenant_id 列——账 11 收链）
     IReadOnlyList<TechnicalRequirement> Filter(
-        string tenantId, string? objectCode, string? parameterCode, string? standardCode,
+        string? objectCode, string? parameterCode, string? standardCode,
         RequirementVerificationStatus? status);
-    TechnicalRequirement? Find(string tenantId, string objectCode, string parameterCode, string standardCode);
+    TechnicalRequirement? Find(string objectCode, string parameterCode, string standardCode);
     void Save(TechnicalRequirement t);
-    bool Delete(string tenantId, string objectCode, string parameterCode, string standardCode);
+    bool Delete(string objectCode, string parameterCode, string standardCode);
 }
 
 public interface IFlowStore

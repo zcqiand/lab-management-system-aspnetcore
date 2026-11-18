@@ -5,6 +5,15 @@
 
 ## [Unreleased]
 
+- refactor(tech-req): 技术要求全链摘除租户面（2026-11-18 账 11 收链追补，照 nextjs 624c26d
+  R6-3 同形——2026-11-09 人裁 tech_req 归全局共享，DB 无 tenant_id 列）。Controller 摘
+  ITenantContext（JWT 认证保留）；Service 五方法摘 tenantId；IRequirementStore 接口三键化；
+  EfRequirementStore 摘 TenantId WHERE/Find 复核/Delete 复核；LabDbContext
+  `e.Ignore(x => x.TenantId)`（Generated DTO 不手改，序列化面随生成物——契约 required
+  vs DB 无列矛盾挂账人裁）。测试同步：MethodAndRequirementServiceTest 摘 Tenant 断言改
+  Null、InMemoryRequirementStore 三键字典、EfQueryTranslatabilityTest 摘 tenant 实参。
+  全量 212/220 绿；8 红=预存漂移族（LabDbContextSchemaTest + EfStorePgTest×7，stash 对照
+  HEAD 同集实证）。
 - fix(tech-req): tech_req PK 扩维收链（账 11，V020 shared 0010_red_surge 镜像）——DB 变体列
   brand/model/spec/grade/sieve 已 NOT NULL DEFAULT ''（'' 哨兵=不限维度）进 8 列 PK、旧 SET NULL
   字典 FK 已撤，本仓 create 仍写显式 NULL → 23502 → 500。四处镜像：① `MethodAndRequirementService.Create`

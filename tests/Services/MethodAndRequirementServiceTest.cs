@@ -12,8 +12,6 @@ using Xunit;
 /// </summary>
 public class MethodAndRequirementServiceTest
 {
-    private const string Tenant = "TENANT-001";
-
     private static CalculationMethod Rule(string obj, string param, int sortOrder = 0, CalculationAlgorithmType algo = CalculationAlgorithmType.Formula) => new()
     {
         InspectionObjectCode = obj,
@@ -153,7 +151,6 @@ public class MethodAndRequirementServiceTest
     private static TechnicalRequirement Req(string obj = "OBJ", string param = "PARAM", string std = "STD",
         RequirementVerificationStatus status = RequirementVerificationStatus.Verified) => new()
         {
-            TenantId = Tenant,
             InspectionObjectCode = obj,
             InspectionParameterCode = param,
             JudgmentStandardCode = std,
@@ -173,10 +170,9 @@ public class MethodAndRequirementServiceTest
         store.Save(Req("OBJ-2", "IP-1", "STD-1", status: RequirementVerificationStatus.Draft));
         var service = new TechnicalRequirementService(store);
 
-        Assert.Equal(2, service.List(Tenant, "OBJ-1", null, null, null).Count);
-        Assert.Single(service.List(Tenant, "OBJ-1", "IP-2", null, null));
-        Assert.Single(service.List(Tenant, null, null, null, RequirementVerificationStatus.Draft));
-        Assert.Empty(service.List("TENANT-002", null, null, null, null)); // tenant 隔离
+        Assert.Equal(2, service.List("OBJ-1", null, null, null).Count);
+        Assert.Single(service.List("OBJ-1", "IP-2", null, null));
+        Assert.Single(service.List(null, null, null, RequirementVerificationStatus.Draft));
     }
 
     [Fact]
@@ -184,7 +180,7 @@ public class MethodAndRequirementServiceTest
     public void GetRequirement_tripleKey_missing404()
     {
         var service = new TechnicalRequirementService(new InMemoryRequirementStore());
-        Assert.Throws<KeyNotFoundException>(() => service.Get(Tenant, "OBJ", "PARAM", "GHOST"));
+        Assert.Throws<KeyNotFoundException>(() => service.Get("OBJ", "PARAM", "GHOST"));
     }
 
     [Fact]
@@ -193,7 +189,7 @@ public class MethodAndRequirementServiceTest
     {
         var service = new TechnicalRequirementService(new InMemoryRequirementStore());
 
-        var t = service.Create(Tenant, new CreateTechnicalRequirementRequest
+        var t = service.Create(new CreateTechnicalRequirementRequest
         {
             InspectionObjectCode = "OBJ",
             InspectionParameterCode = "PARAM",
@@ -204,7 +200,7 @@ public class MethodAndRequirementServiceTest
         Assert.Equal(RequirementComparison.Ge, t.Comparison);
         Assert.Equal(RequirementJudgmentMode.Manual, t.JudgmentMode);
         Assert.Equal(RequirementVerificationStatus.Draft, t.VerificationStatus);
-        Assert.Equal(Tenant, t.TenantId); // tenant 从上下文注入，不取 body
+        Assert.Null(t.TenantId); // 无租户面：服务不再注水（Generated DTO 默认 null；序列化面随生成物，契约 required 挂账人裁）
     }
 
     [Fact]
@@ -216,7 +212,7 @@ public class MethodAndRequirementServiceTest
         // NULL 即 23502 → 500（旧注释「SET NULL FK 缺省须存 NULL」已随 V020 失效）。
         var service = new TechnicalRequirementService(new InMemoryRequirementStore());
 
-        var t = service.Create(Tenant, new CreateTechnicalRequirementRequest
+        var t = service.Create(new CreateTechnicalRequirementRequest
         {
             InspectionObjectCode = "OBJ",
             InspectionParameterCode = "PARAM",
@@ -236,7 +232,7 @@ public class MethodAndRequirementServiceTest
     {
         var service = new TechnicalRequirementService(new InMemoryRequirementStore());
 
-        var t = service.Create(Tenant, new CreateTechnicalRequirementRequest
+        var t = service.Create(new CreateTechnicalRequirementRequest
         {
             InspectionObjectCode = "OBJ",
             InspectionParameterCode = "PARAM",
@@ -258,7 +254,7 @@ public class MethodAndRequirementServiceTest
         store.Save(Req(status: RequirementVerificationStatus.Verified));
         var service = new TechnicalRequirementService(store);
 
-        var t = service.Update(Tenant, "OBJ", "PARAM", "STD",
+        var t = service.Update("OBJ", "PARAM", "STD",
             new UpdateTechnicalRequirementRequest { MinValue = 30, Unit = "MPa" });
 
         Assert.Equal(30, t.MinValue);
@@ -274,7 +270,7 @@ public class MethodAndRequirementServiceTest
         store.Save(Req());
         var service = new TechnicalRequirementService(store);
 
-        var t = service.Update(Tenant, "OBJ", "PARAM", "STD", new UpdateTechnicalRequirementRequest
+        var t = service.Update("OBJ", "PARAM", "STD", new UpdateTechnicalRequirementRequest
         {
             Brand = "HRB400",
             Model = "M-1",
@@ -296,9 +292,9 @@ public class MethodAndRequirementServiceTest
         store.Save(Req());
         var service = new TechnicalRequirementService(store);
 
-        service.Delete(Tenant, "OBJ", "PARAM", "STD");
+        service.Delete("OBJ", "PARAM", "STD");
 
-        Assert.Empty(service.List(Tenant, null, null, null, null));
-        Assert.Throws<KeyNotFoundException>(() => service.Delete(Tenant, "OBJ", "PARAM", "STD"));
+        Assert.Empty(service.List(null, null, null, null));
+        Assert.Throws<KeyNotFoundException>(() => service.Delete("OBJ", "PARAM", "STD"));
     }
 }

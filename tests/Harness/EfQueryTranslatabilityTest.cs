@@ -79,6 +79,6 @@ public class EfQueryTranslatabilityTest
         using var db = NewContext();
 
         _ = Sql(EfMethodStore.BuildFilterQuery(db, "OBJ-1", "PRM-1"));
-        _ = Sql(EfRequirementStore.BuildFilterQuery(db, "TENANT-X", "OBJ-1", "PRM-1", "STD-1", null));
+        _ = Sql(EfRequirementStore.BuildFilterQuery(db, "OBJ-1", "PRM-1", "STD-1", null));
     }
 }

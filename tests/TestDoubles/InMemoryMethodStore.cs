@@ -39,15 +39,14 @@ public sealed class InMemoryMethodStore : IMethodStore
 /// </summary>
 public sealed class InMemoryRequirementStore : IRequirementStore
 {
-    private readonly ConcurrentDictionary<(string Tenant, string Obj, string Param, string Std), TechnicalRequirement> _rows = new();
+    private readonly ConcurrentDictionary<(string Obj, string Param, string Std), TechnicalRequirement> _rows = new();
 
     public IReadOnlyList<TechnicalRequirement> Filter(
-        string tenantId, string? objectCode, string? parameterCode, string? standardCode,
+        string? objectCode, string? parameterCode, string? standardCode,
         RequirementVerificationStatus? status)
     {
         static string N(string? s) => s ?? "";
         return _rows.Values
-            .Where(t => t.TenantId == tenantId)
             .Where(t => N(objectCode) == "" || t.InspectionObjectCode == N(objectCode))
             .Where(t => N(parameterCode) == "" || t.InspectionParameterCode == N(parameterCode))
             .Where(t => N(standardCode) == "" || t.JudgmentStandardCode == N(standardCode))
@@ -59,14 +58,14 @@ public sealed class InMemoryRequirementStore : IRequirementStore
             .ToList();
     }
 
-    public TechnicalRequirement? Find(string tenantId, string objectCode, string parameterCode, string standardCode) =>
-        _rows.TryGetValue((tenantId, objectCode, parameterCode, standardCode), out var t) ? t : null;
+    public TechnicalRequirement? Find(string objectCode, string parameterCode, string standardCode) =>
+        _rows.TryGetValue((objectCode, parameterCode, standardCode), out var t) ? t : null;
 
     public void Save(TechnicalRequirement t) =>
-        _rows[(t.TenantId, t.InspectionObjectCode, t.InspectionParameterCode, t.JudgmentStandardCode)] = t;
+        _rows[(t.InspectionObjectCode, t.InspectionParameterCode, t.JudgmentStandardCode)] = t;
 
-    public bool Delete(string tenantId, string objectCode, string parameterCode, string standardCode) =>
-        _rows.TryRemove((tenantId, objectCode, parameterCode, standardCode), out _);
+    public bool Delete(string objectCode, string parameterCode, string standardCode) =>
+        _rows.TryRemove((objectCode, parameterCode, standardCode), out _);
 
     /// <summary>品牌码删除时，把引用该 brand 的技术要求行 brand 列置空（FK SET NULL 语义）。</summary>
     public void OnBrandDeleted(string brandCode)

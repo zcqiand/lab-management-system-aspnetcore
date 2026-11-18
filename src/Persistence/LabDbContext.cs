@@ -116,9 +116,11 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         {
             e.ToTable("inspection_technical_requirements");
             // V020（账 11 收链镜像，shared 0010_red_surge）：PK 扩为 8 列——三业务键 + 变体族
-            // brand/model/spec/grade/sieve（'' 哨兵=不限维度，镜像 SSOT）；tenant_id 仍不进
-            // PK（V012 隔离列走 WHERE 过滤）。变体列映射为非空 string（EF required），
-            // 写侧 null 归一 '' 见 MethodAndRequirementService.Create。
+            // brand/model/spec/grade/sieve（'' 哨兵=不限维度，镜像 SSOT）。变体列映射为非空
+            // string（EF required），写侧 null 归一 '' 见 MethodAndRequirementService.Create。
+            // tenant_id 已摘（2026-11-09 人裁 tech_req 归全局共享，DB 无列，账 11 收链）——
+            // Generated DTO 的 TenantId 属性仍 required（契约面挂账人裁），EF 侧 Ignore。
+            e.Ignore(x => x.TenantId);
             e.HasKey(x => new
             {
                 x.InspectionObjectCode,

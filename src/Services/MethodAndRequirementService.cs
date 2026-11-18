@@ -72,30 +72,30 @@ public sealed class CalculationMethodService(IMethodStore store)
 }
 
 /// <summary>
-/// M06.F06 技术要求 CRUD（B2）。业务三键接口 + tenant（V012）；
+/// M06.F06 技术要求 CRUD（B2）。业务三键接口；
 /// DB PK 已扩 8 列（三键 + 变体族 brand/model/spec/grade/sieve，V020——三键接口=
-/// 精确命中变体族 '' 行）。创建默认 numeric/Ge/Manual/Draft；tenant 从 token claim
-/// 注入（controller 层）。
+/// 精确命中变体族 '' 行）。创建默认 numeric/Ge/Manual/Draft。无 tenant 面
+/// （2026-11-09 人裁 tech_req 归全局共享——nextjs R6-3 同语义：认证但不过滤；
+/// 2026-11-18 账 11 收链摘除）。
 /// </summary>
 public sealed class TechnicalRequirementService(IRequirementStore store)
 {
     private static string Now() => DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
 
     public IReadOnlyList<TechnicalRequirement> List(
-        string tenantId, string? objectCode, string? parameterCode, string? standardCode,
+        string? objectCode, string? parameterCode, string? standardCode,
         RequirementVerificationStatus? status) =>
-        store.Filter(tenantId, objectCode, parameterCode, standardCode, status);
+        store.Filter(objectCode, parameterCode, standardCode, status);
 
-    public TechnicalRequirement Get(string tenantId, string objectCode, string parameterCode, string standardCode) =>
-        store.Find(tenantId, objectCode, parameterCode, standardCode)
+    public TechnicalRequirement Get(string objectCode, string parameterCode, string standardCode) =>
+        store.Find(objectCode, parameterCode, standardCode)
             ?? throw new KeyNotFoundException($"requirement {objectCode}/{parameterCode}/{standardCode} not found");
 
-    public TechnicalRequirement Create(string tenantId, CreateTechnicalRequirementRequest body)
+    public TechnicalRequirement Create(CreateTechnicalRequirementRequest body)
     {
         var now = Now();
         var t = new TechnicalRequirement
         {
-            TenantId = tenantId,
             InspectionObjectCode = body.InspectionObjectCode,
             InspectionParameterCode = body.InspectionParameterCode,
             JudgmentStandardCode = body.JudgmentStandardCode,
@@ -131,9 +131,9 @@ public sealed class TechnicalRequirementService(IRequirementStore store)
         return t;
     }
 
-    public TechnicalRequirement Update(string tenantId, string objectCode, string parameterCode, string standardCode, UpdateTechnicalRequirementRequest body)
+    public TechnicalRequirement Update(string objectCode, string parameterCode, string standardCode, UpdateTechnicalRequirementRequest body)
     {
-        var t = Get(tenantId, objectCode, parameterCode, standardCode);
+        var t = Get(objectCode, parameterCode, standardCode);
         if (body.Conditions is not null) t.Conditions = body.Conditions;
         if (body.ValueType is not null) t.ValueType = body.ValueType.Value;
         if (body.MinValue is not null) t.MinValue = body.MinValue.Value;
@@ -159,9 +159,9 @@ public sealed class TechnicalRequirementService(IRequirementStore store)
         return t;
     }
 
-    public void Delete(string tenantId, string objectCode, string parameterCode, string standardCode)
+    public void Delete(string objectCode, string parameterCode, string standardCode)
     {
-        if (!store.Delete(tenantId, objectCode, parameterCode, standardCode))
+        if (!store.Delete(objectCode, parameterCode, standardCode))
         {
             throw new KeyNotFoundException($"requirement {objectCode}/{parameterCode}/{standardCode} not found");
         }
