@@ -5,6 +5,15 @@
 
 ## [Unreleased]
 
+- fix(tech-req): tech_req PK 扩维收链（账 11，V020 shared 0010_red_surge 镜像）——DB 变体列
+  brand/model/spec/grade/sieve 已 NOT NULL DEFAULT ''（'' 哨兵=不限维度）进 8 列 PK、旧 SET NULL
+  字典 FK 已撤，本仓 create 仍写显式 NULL → 23502 → 500。四处镜像：① `MethodAndRequirementService.Create`
+  五变体 `?? ""` 归一（旧「SET NULL FK 缺省须存 NULL」注释失效）；② `LabDbContext` HasKey 3→8 列
+  （tenant_id 仍不进 PK，V012 走 WHERE）；③ `EfRequirementStore` Find/Delete 三键=精确命中变体族 ''
+  行（spring 同裁定：现库变体行全 ''，行级即族级；变体行族级语义无消费方不顺手做）、Upsert dup 预查
+  谓词 3→8 键、OrderBy 追加变体族稳定序（nextjs 624c26d 同形）；④ 新增 2 fnTest
+  （M06.F06.I03：三键 body 五变体归一 '' / 显式变体保留未传归 ''）。剩余 8 失败（LabDbContextSchemaTest +
+  EfStorePgTest ×7）为本批前红基线预存族（测试库迁移态 × entity 面漂移），挂账不顺手修。
 - chore(rename): 系统显示名统一（suite 全家族批）——「实验室管理系统」→「建筑工程实验室管理系统」；「身份平台」名称位（标题/品牌/包描述/UI 标签）→「SaaS 多租户多应用身份平台」，行文短称保留。同批兄弟仓同节奏提交。
 
 ## [0.2.25] — 2026-09-04

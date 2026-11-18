@@ -72,8 +72,10 @@ public sealed class CalculationMethodService(IMethodStore store)
 }
 
 /// <summary>
-/// M06.F06 技术要求 CRUD（B2）。业务三键 (object, parameter, judgmentStandard) + tenant。
-/// 创建默认 numeric/Ge/Manual/Draft；tenant 从 token claim 注入（controller 层）。
+/// M06.F06 技术要求 CRUD（B2）。业务三键接口 + tenant（V012）；
+/// DB PK 已扩 8 列（三键 + 变体族 brand/model/spec/grade/sieve，V020——三键接口=
+/// 精确命中变体族 '' 行）。创建默认 numeric/Ge/Manual/Draft；tenant 从 token claim
+/// 注入（controller 层）。
 /// </summary>
 public sealed class TechnicalRequirementService(IRequirementStore store)
 {
@@ -110,13 +112,15 @@ public sealed class TechnicalRequirementService(IRequirementStore store)
             Clause = body.Clause ?? "",
             SourcePage = body.SourcePage,
             SourceHash = body.SourceHash ?? "",
-            // brand/model/grade/spec 为 SET NULL FK 列（tech_req_brand_fk 等），"" 非合法 code
-            // → 23503 → 500（5.54 live 全量 aspnetcore 实证）；缺省须存 NULL（镜像 springboot）。
-            // `!` 同上：generated 非空注解 vs 可空列（REQ-2026-001），null 落库合法。
-            Brand = body.Brand!,
-            Model = body.Model!,
-            Grade = body.Grade!,
-            Spec = body.Spec!,
+            // V020（账 11 收链，shared 0010_red_surge）：变体列 brand/model/grade/spec/sieve
+            // NOT NULL DEFAULT ''（'' 哨兵=不限维度）进 8 列 PK，旧 SET NULL 字典 FK 已撤——
+            // 旧注释「缺省须存 NULL」失效：写 NULL 即 23502 → 500，null 归一 ''
+            // （镜像 springboot mapper / nextjs .default("").notNull()）。
+            // `!` 治 generated 非空注解（REQ-2026-001），归一 '' 后落库合法。
+            Brand = body.Brand ?? "",
+            Model = body.Model ?? "",
+            Grade = body.Grade ?? "",
+            Spec = body.Spec ?? "",
             Sieve = body.Sieve ?? "",
             Remark = body.Remark ?? "",
             SortOrder = body.SortOrder ?? 0,

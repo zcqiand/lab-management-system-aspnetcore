@@ -115,8 +115,21 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         b.Entity<TechnicalRequirement>(e =>
         {
             e.ToTable("inspection_technical_requirements");
-            // SQL PK = 业务三键（tenant_id 是 V012 后加的隔离列，不进 PK；镜像 SSOT）
-            e.HasKey(x => new { x.InspectionObjectCode, x.InspectionParameterCode, x.JudgmentStandardCode });
+            // V020（账 11 收链镜像，shared 0010_red_surge）：PK 扩为 8 列——三业务键 + 变体族
+            // brand/model/spec/grade/sieve（'' 哨兵=不限维度，镜像 SSOT）；tenant_id 仍不进
+            // PK（V012 隔离列走 WHERE 过滤）。变体列映射为非空 string（EF required），
+            // 写侧 null 归一 '' 见 MethodAndRequirementService.Create。
+            e.HasKey(x => new
+            {
+                x.InspectionObjectCode,
+                x.InspectionParameterCode,
+                x.JudgmentStandardCode,
+                x.Brand,
+                x.Model,
+                x.Spec,
+                x.Grade,
+                x.Sieve
+            });
             e.Property(x => x.ValueType).HasConversion(Wire<RequirementValueType>());
             e.Property(x => x.Comparison).HasConversion(Wire<RequirementComparison>());
             e.Property(x => x.JudgmentMode).HasConversion(Wire<RequirementJudgmentMode>());

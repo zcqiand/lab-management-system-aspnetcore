@@ -208,6 +208,49 @@ public class MethodAndRequirementServiceTest
     }
 
     [Fact]
+    [Trait("Fn", "M06.F06.I03")]
+    public void CreateRequirement_threeKeyBody_variantsNormalizeToEmptyString()
+    {
+        // 账 11 收链（V020 PK 扩维镜像）：DB 变体列 brand/model/spec/grade/sieve 已
+        // NOT NULL DEFAULT ''（shared 0010_red_surge，四字典 FK 已撤）——create 写
+        // NULL 即 23502 → 500（旧注释「SET NULL FK 缺省须存 NULL」已随 V020 失效）。
+        var service = new TechnicalRequirementService(new InMemoryRequirementStore());
+
+        var t = service.Create(Tenant, new CreateTechnicalRequirementRequest
+        {
+            InspectionObjectCode = "OBJ",
+            InspectionParameterCode = "PARAM",
+            JudgmentStandardCode = "STD",
+        });
+
+        Assert.Equal("", t.Brand);
+        Assert.Equal("", t.Model);
+        Assert.Equal("", t.Spec);
+        Assert.Equal("", t.Grade);
+        Assert.Equal("", t.Sieve);
+    }
+
+    [Fact]
+    [Trait("Fn", "M06.F06.I03")]
+    public void CreateRequirement_withVariants_keepsProvidedValues()
+    {
+        var service = new TechnicalRequirementService(new InMemoryRequirementStore());
+
+        var t = service.Create(Tenant, new CreateTechnicalRequirementRequest
+        {
+            InspectionObjectCode = "OBJ",
+            InspectionParameterCode = "PARAM",
+            JudgmentStandardCode = "STD",
+            Brand = "HRB400",
+            Sieve = "4.75-9.5",
+        });
+
+        Assert.Equal("HRB400", t.Brand);
+        Assert.Equal("4.75-9.5", t.Sieve);
+        Assert.Equal("", t.Model); // 未传归一 ''，不写 NULL
+    }
+
+    [Fact]
     [Trait("Fn", "M06.F06.I04")]
     public void UpdateRequirement_patchKeepsUnset()
     {

@@ -57,11 +57,19 @@ public sealed class EfRequirementStore(LabDbContext db) : IRequirementStore
             .OrderBy(t => t.SortOrder)
             .ThenBy(t => t.InspectionObjectCode)
             .ThenBy(t => t.InspectionParameterCode)
-            .ThenBy(t => t.JudgmentStandardCode);
+            .ThenBy(t => t.JudgmentStandardCode)
+            .ThenBy(t => t.Brand)
+            .ThenBy(t => t.Model)
+            .ThenBy(t => t.Spec)
+            .ThenBy(t => t.Grade)
+            .ThenBy(t => t.Sieve);
 
-    // SQL PK = 业务三键（tenant_id 不在 PK，镜像 SSOT；同三键跨租户在 DB 侧冲突）
+    // SQL PK = 8 列（三业务键 + 变体族，V020 镜像 SSOT；tenant_id 不在 PK，V012 隔离列走 WHERE）。
+    // 三键接口 = 精确命中变体族 '' 行（'' 哨兵=不限维度；现库变体行全 ''，行级即族级；
+    // 三键接口 = 精确命中变体族 '' 行（'' 哨兵=不限维度；现库变体行全 ''，行级即族级；
+    // 变体行族级语义无消费方，不顺手做——spring 同裁定）。Find 第 4 实参=HasKeys 序的 brand 位。
     public TechnicalRequirement? Find(string tenantId, string objectCode, string parameterCode, string standardCode) =>
-        db.TechnicalRequirements.Find(objectCode, parameterCode, standardCode) is { } t && t.TenantId == tenantId
+        db.TechnicalRequirements.Find(objectCode, parameterCode, standardCode, "") is { } t && t.TenantId == tenantId
             ? t
             : null;
 
@@ -69,11 +77,16 @@ public sealed class EfRequirementStore(LabDbContext db) : IRequirementStore
         EfStoreOps.Upsert(db, db.TechnicalRequirements, t,
             x => x.InspectionObjectCode == t.InspectionObjectCode
                 && x.InspectionParameterCode == t.InspectionParameterCode
-                && x.JudgmentStandardCode == t.JudgmentStandardCode);
+                && x.JudgmentStandardCode == t.JudgmentStandardCode
+                && x.Brand == t.Brand
+                && x.Model == t.Model
+                && x.Spec == t.Spec
+                && x.Grade == t.Grade
+                && x.Sieve == t.Sieve);
 
     public bool Delete(string tenantId, string objectCode, string parameterCode, string standardCode)
     {
-        var existing = db.TechnicalRequirements.Find(objectCode, parameterCode, standardCode);
+        var existing = db.TechnicalRequirements.Find(objectCode, parameterCode, standardCode, "");
         if (existing is null || existing.TenantId != tenantId)
         {
             return false;
