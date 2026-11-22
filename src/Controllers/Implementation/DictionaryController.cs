@@ -305,14 +305,14 @@ public sealed class ReportNamesController(DictionaryService service, JunctionSer
     private readonly DictionaryService _service = service;
     private readonly JunctionService _junction = junction;
 
-    public override Task<Response17> ListReportNames(
+    public override Task<Response19> ListReportNames(
         [FromQuery] int? page,
         [FromQuery] int? pageSize,
         [FromQuery] string? keyword)
     {
         var items = _service.ListReportNames(keyword).ToList();
         int count = items.Count;
-        return Task.FromResult(new Response17
+        return Task.FromResult(new Response19
         {
             Items = items,
             Page = page ?? 1,
@@ -342,7 +342,7 @@ public sealed class ReportNamesController(DictionaryService service, JunctionSer
         return Task.CompletedTask;
     }
 
-    public override Task UnlinkObjectReportName([FromBody] Body5 body)
+    public override Task UnlinkObjectReportName([FromBody] Body6 body)
     {
         _junction.UnlinkObjectReportName(body.InspectionObjectCode, body.ReportNameCode);
         return Task.CompletedTask;
@@ -354,7 +354,7 @@ public sealed class ReportNamesController(DictionaryService service, JunctionSer
         return Task.CompletedTask;
     }
 
-    public override Task UnlinkReportNameParameter([FromBody] Body6 body)
+    public override Task UnlinkReportNameParameter([FromBody] Body7 body)
     {
         _junction.UnlinkReportNameParameter(body.ReportNameCode, body.InspectionParameterCode);
         return Task.CompletedTask;
@@ -366,7 +366,7 @@ public sealed class ReportNamesController(DictionaryService service, JunctionSer
         return Task.CompletedTask;
     }
 
-    public override Task UnlinkReportNameStandard([FromBody] Body7 body)
+    public override Task UnlinkReportNameStandard([FromBody] Body8 body)
     {
         _junction.UnlinkReportNameStandard(body.ReportNameCode, body.InspectionStandardCode, body.Role);
         return Task.CompletedTask;
@@ -374,26 +374,11 @@ public sealed class ReportNamesController(DictionaryService service, JunctionSer
 
     // === junction GET（Page<T> 短 envelope，shared 契约补齐）===
 
-    public override Task<Response18> ListObjectReportNameLinks(
+    public override Task<Response20> ListObjectReportNameLinks(
         [FromQuery] string? inspectionObjectCode,
         [FromQuery] string? reportNameCode)
     {
         var items = _junction.ListObjectReportNameLinks(inspectionObjectCode, reportNameCode).ToList();
-        int count = items.Count;
-        return Task.FromResult(new Response18
-        {
-            Items = items,
-            Page = 1,
-            PageSize = count,
-            Total = count,
-        });
-    }
-
-    public override Task<Response20> ListReportNameStandardLinks(
-        [FromQuery] string? reportNameCode,
-        [FromQuery] InspectionStandardRole? role)
-    {
-        var items = _junction.ListReportNameStandardLinks(reportNameCode, role).ToList();
         int count = items.Count;
         return Task.FromResult(new Response20
         {
@@ -404,13 +389,28 @@ public sealed class ReportNamesController(DictionaryService service, JunctionSer
         });
     }
 
-    public override Task<Response19> ListReportNameParameterLinks(
+    public override Task<Response22> ListReportNameStandardLinks(
+        [FromQuery] string? reportNameCode,
+        [FromQuery] InspectionStandardRole? role)
+    {
+        var items = _junction.ListReportNameStandardLinks(reportNameCode, role).ToList();
+        int count = items.Count;
+        return Task.FromResult(new Response22
+        {
+            Items = items,
+            Page = 1,
+            PageSize = count,
+            Total = count,
+        });
+    }
+
+    public override Task<Response21> ListReportNameParameterLinks(
         [FromQuery] string? reportNameCode,
         [FromQuery] string? inspectionParameterCode)
     {
         var items = _junction.ListReportNameParameterLinks(reportNameCode, inspectionParameterCode).ToList();
         int count = items.Count;
-        return Task.FromResult(new Response19
+        return Task.FromResult(new Response21
         {
             Items = items,
             Page = 1,

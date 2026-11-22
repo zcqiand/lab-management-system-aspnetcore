@@ -32,13 +32,13 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class Body6
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("inspectionObjectCode")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string InspectionObjectCode { get; set; }
+
         [System.Text.Json.Serialization.JsonPropertyName("reportNameCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ReportNameCode { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("inspectionParameterCode")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string InspectionParameterCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 

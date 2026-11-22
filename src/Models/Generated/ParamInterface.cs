@@ -39,19 +39,18 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public string Name { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("componentPath")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string ComponentPath { get; set; }
-
         [System.Text.Json.Serialization.JsonPropertyName("description")]
         public string Description { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("isOfficial")]
-        public bool? IsOfficial { get; set; }
+        /// <summary>
+        /// 表单结构版本，结构迭代升级用，服务端管理，缺省 1。
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("version")]
+        public int Version { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("sortOrder")]
-        public int SortOrder { get; set; }
-
+        /// <summary>
+        /// 表单结构定义（Schema）：{ title?, fields[], computed?, params? }。
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("config")]
         public System.Collections.Generic.IDictionary<string, object> Config { get; set; }
 

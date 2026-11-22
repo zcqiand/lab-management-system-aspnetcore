@@ -175,7 +175,6 @@ public sealed class DictionaryService(IDictionaryStore store)
             FullName = body.FullName ?? "",
             TemplatePath = body.TemplatePath ?? "",
             SummaryName = body.SummaryName ?? "",
-            ExtFields = body.ExtFields?.ToList() ?? new List<ExtFieldDef>(),
             Description = body.Description ?? "",
             SortOrder = body.SortOrder ?? 0,
             CreatedAt = now,
@@ -192,7 +191,6 @@ public sealed class DictionaryService(IDictionaryStore store)
         if (body.FullName is not null) r.FullName = body.FullName;
         if (body.TemplatePath is not null) r.TemplatePath = body.TemplatePath;
         if (body.SummaryName is not null) r.SummaryName = body.SummaryName;
-        if (body.ExtFields is not null) r.ExtFields = body.ExtFields.ToList();
         if (body.Description is not null) r.Description = body.Description;
         if (body.SortOrder is not null) r.SortOrder = body.SortOrder.Value;
         r.UpdatedAt = Now();
@@ -222,10 +220,7 @@ public sealed class DictionaryService(IDictionaryStore store)
         {
             Code = body.Code,
             Name = body.Name ?? "",
-            ComponentPath = body.ComponentPath,
             Description = body.Description ?? "",
-            IsOfficial = body.IsOfficial ?? false,
-            SortOrder = body.SortOrder ?? 0,
             Config = body.Config is null
                 ? new Dictionary<string, object>()
                 : new Dictionary<string, object>(body.Config), // jsonb 默认 {}
@@ -240,10 +235,8 @@ public sealed class DictionaryService(IDictionaryStore store)
     {
         var i = GetInterface(code);
         if (body.Name is not null) i.Name = body.Name;
-        if (body.ComponentPath is not null) i.ComponentPath = body.ComponentPath;
         if (body.Description is not null) i.Description = body.Description;
         if (body.Config is not null) i.Config = new Dictionary<string, object>(body.Config);
-        if (body.SortOrder is not null) i.SortOrder = body.SortOrder.Value;
         i.UpdatedAt = Now();
         store.SaveInterface(i);
         return i;
@@ -267,16 +260,14 @@ public sealed class DictionaryService(IDictionaryStore store)
 
     public InspectionObject CreateObject(CreateInspectionObjectRequest body)
     {
-        if (!store.SpecialtyExists(body.InspectionSpecialtyCode))
-        {
-            throw new KeyNotFoundException($"specialty {body.InspectionSpecialtyCode} not found"); // FK RESTRICT
-        }
-
+        // inspectionSpecialtyCode 列已摘（schema.ts L295/L312 人裁：专项关系真源=
+        // junction 表 inspection_specialty_objects，走 junction 端点挂载）——
+        // DTO 字段仅契约面残留，不再装配（装配=EF Ignore 静默丢数据），
+        // SpecialtyExists 前置校验随之摘除。
         var now = Now();
         var o = new InspectionObject
         {
             Code = body.Code,
-            InspectionSpecialtyCode = body.InspectionSpecialtyCode,
             SourceProjectNo = body.SourceProjectNo,
             SourceProjectName = body.SourceProjectName,
             Name = body.Name,
@@ -294,7 +285,6 @@ public sealed class DictionaryService(IDictionaryStore store)
     public InspectionObject UpdateObject(string code, UpdateInspectionObjectRequest body)
     {
         var o = GetObject(code);
-        if (body.InspectionSpecialtyCode is not null) o.InspectionSpecialtyCode = body.InspectionSpecialtyCode;
         if (body.SourceProjectNo is not null) o.SourceProjectNo = body.SourceProjectNo;
         if (body.SourceProjectName is not null) o.SourceProjectName = body.SourceProjectName;
         if (body.Name is not null) o.Name = body.Name;

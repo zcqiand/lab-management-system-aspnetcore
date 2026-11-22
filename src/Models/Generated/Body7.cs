@@ -36,14 +36,9 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ReportNameCode { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("inspectionStandardCode")]
+        [System.Text.Json.Serialization.JsonPropertyName("inspectionParameterCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string InspectionStandardCode { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("role")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<InspectionStandardRole>))]
-        public InspectionStandardRole Role { get; set; }
+        public string InspectionParameterCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 

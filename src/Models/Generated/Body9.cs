@@ -29,34 +29,12 @@ namespace Lab.AspNetCore.Controllers.Generated
     using System = global::System;
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class ExtFieldDef
+    public partial class Body9
     {
 
-        [System.Text.Json.Serialization.JsonPropertyName("key")]
+        [System.Text.Json.Serialization.JsonPropertyName("verdict")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string Key { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("label")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string Label { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<ExtFieldDefType>))]
-        public ExtFieldDefType Type { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("required")]
-        public bool? Required { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("options")]
-        public System.Collections.Generic.List<string> Options { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("tag")]
-        public string Tag { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("source")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<ExtFieldDefSource>))]
-        public ExtFieldDefSource? Source { get; set; }
+        public string Verdict { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 

@@ -29,20 +29,17 @@ namespace Lab.AspNetCore.Controllers.Generated
     using System = global::System;
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum ExtFieldDefType
+    public enum RetestMode
     {
 
-        [System.Runtime.Serialization.EnumMember(Value = @"text")]
-        Text = 0,
+        [System.Runtime.Serialization.EnumMember(Value = @"none")]
+        None = 0,
 
-        [System.Runtime.Serialization.EnumMember(Value = @"number")]
-        Number = 1,
+        [System.Runtime.Serialization.EnumMember(Value = @"double")]
+        Double = 1,
 
-        [System.Runtime.Serialization.EnumMember(Value = @"date")]
-        Date = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"select")]
-        Select = 3,
+        [System.Runtime.Serialization.EnumMember(Value = @"original")]
+        Original = 2,
 
     }
 }

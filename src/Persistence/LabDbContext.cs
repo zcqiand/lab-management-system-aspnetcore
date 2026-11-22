@@ -82,6 +82,12 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
             // 5.52：result 列可空（schema.ts 无 notNull，receiving 行合法 NULL），
             // 生成属性 ReceiptResult? → 用可空 wire 转换器，NULL 直通不兜底
             e.Property(x => x.Result).HasConversion(WireNullable<ReceiptResult>());
+            // retest_mode：schema.ts text NOT NULL default 'none'（ck: none/double/original）——
+            // 契约 DTO 是 RetestMode?（create/update 可缺省）。WireNullable 走契约小写 wire 值；
+            // HasDefaultValueSql 让缺省（CLR null）INSERT 不带该列 → DB default 'none' 接管，
+            // 不是 C# 兜底（schema 语义直通）。
+            e.Property(x => x.RetestMode).HasConversion(WireNullable<RetestMode>())
+                .HasDefaultValueSql("'none'");
             e.Property(x => x.IssuedAt).HasColumnType("timestamptz").HasConversion(IsoDateTime);
             e.Ignore(x => x.AdditionalProperties);
         });
@@ -96,6 +102,7 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         {
             e.ToTable("test_records");
             e.HasKey(x => x.Id);
+            e.Property(x => x.Ext).HasColumnType("jsonb");
             e.Ignore(x => x.AdditionalProperties);
         });
 
@@ -108,7 +115,14 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         b.Entity<CalculationMethod>(e =>
         {
             e.ToTable("inspection_calculation_methods");
-            e.HasKey(x => new { x.InspectionObjectCode, x.InspectionParameterCode });
+            // V018（2026-11-14 批H）：PK 补 standard 维度（镜像 shared schema.ts 三键 PK
+            // inspection_calculation_rules_pkey）——同参跨标准行不再互吞。
+            e.HasKey(x => new
+            {
+                x.InspectionObjectCode,
+                x.InspectionParameterCode,
+                x.TestingStandardCode
+            });
             e.Property(x => x.AlgorithmType).HasConversion(Wire<CalculationAlgorithmType>());
             e.Ignore(x => x.AdditionalProperties);
         });
@@ -119,8 +133,7 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
             // brand/model/spec/grade/sieve（'' 哨兵=不限维度，镜像 SSOT）。变体列映射为非空
             // string（EF required），写侧 null 归一 '' 见 MethodAndRequirementService.Create。
             // tenant_id 已摘（2026-11-09 人裁 tech_req 归全局共享，DB 无列，账 11 收链）——
-            // Generated DTO 的 TenantId 属性仍 required（契约面挂账人裁），EF 侧 Ignore。
-            e.Ignore(x => x.TenantId);
+            // 契约面随后同步摘 TenantId（shared 141 commit regen），EF 侧无需 Ignore。
             e.HasKey(x => new
             {
                 x.InspectionObjectCode,
@@ -150,6 +163,9 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         {
             e.ToTable("inspection_objects");
             e.HasKey(x => x.Code);
+            // inspectionSpecialtyCode 仅契约面挂账（DTO 有、schema.ts/DB 无此列）——
+            // 专项关系真源是 junction 表 inspection_specialty_objects（schema.ts L312）。
+            e.Ignore(x => x.InspectionSpecialtyCode);
             e.Ignore(x => x.AdditionalProperties);
         });
         b.Entity<InspectionParameter>(e =>
@@ -171,7 +187,7 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         {
             e.ToTable("inspection_report_names");
             e.HasKey(x => x.Code);
-            e.Property(x => x.ExtFields).HasColumnType("jsonb");
+            // ext_fields 已摘（shared 契约 regen 移除 ExtFields）——DB 列残留由 EF 忽略。
             e.Ignore(x => x.AdditionalProperties);
         });
         b.Entity<ParamInterface>(e =>
@@ -235,13 +251,30 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         {
             e.ToTable("inspection_param_interface_links");
             e.HasKey(x => new { x.InspectionParameterCode, x.ParamInterfaceCode });
-            e.Property(x => x.Config).HasColumnType("jsonb")
-                .IsRequired(false);
+            // config 已摘（shared 契约 regen 移除 ParamInterfaceLink.Config）——DB 列残留由 EF 忽略。
             // 同上：report_name_code 列可空（schema.ts 无 notNull），DTO 无 ? 注解
             // → NRT 推断 required，NULL 行物化即 500（REQ-2026-001 live 实证）
             e.Property(x => x.ReportNameCode).IsRequired(false);
             e.Ignore(x => x.AdditionalProperties);
         });
+
+        // === created_at/updated_at 全局 timestamptz 映射 ===
+        // schema.ts 全部 26 个 createdAt/updatedAt 均为 timestamptz（mode:"string"
+        // ——DTO 保持 string），缺显式映射时 Npgsql 按 CLR string 推 text → INSERT 42804
+        // （"column created_at is of type timestamp with time zone but expression is
+        // of type text"）。转换器与 issuedAt 同款 ISO 往返。
+        foreach (var entityType in b.Model.GetEntityTypes())
+        {
+            foreach (var propName in new[] { "CreatedAt", "UpdatedAt" })
+            {
+                var p = entityType.FindProperty(propName);
+                if (p is not null && p.ClrType == typeof(string))
+                {
+                    p.SetColumnType("timestamptz");
+                    p.SetValueConverter(IsoDateTime);
+                }
+            }
+        }
 
         // === 全局读容忍（REQ-2026-001 live 实证收口）===
         // NSwag 生成 DTO 无 NRT ? 注解 + <Nullable>enable</Nullable> → EF 把全部引用属性
@@ -267,7 +300,10 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         where TEntity : class
     {
         e.ToTable(table);
-        e.HasKey("Code"); // V004 PK=code（V012 tenant_id 同租户唯一索引在 DB 侧）
+        e.HasKey("Code"); // V004 PK=code
+        // tenant_id 已摘（2026-11-09 人裁：字典表全局共享、DB 无列）——DTO 的 TenantId
+        // 仍 required（契约面挂账人裁），EF 侧 Ignore（与 TechnicalRequirement 同规矩）
+        e.Ignore("TenantId");
         e.Ignore("AdditionalProperties"); // JsonExtensionData 字典不可映射（与其余实体逐个 Ignore 同规矩）
     }
 

@@ -38,8 +38,10 @@ public sealed class EfStorePgTest : IDisposable
         db.Samples.Where(s => s.TenantId == Tenant).ExecuteDelete();
         db.TestRecords.Where(t => t.TenantId == Tenant).ExecuteDelete();
         db.Contracts.Where(c => c.TenantId == Tenant).ExecuteDelete();
-        db.InspectionBrands.Where(b => b.TenantId == Tenant).ExecuteDelete();
-        db.InspectionModels.Where(m => m.TenantId == Tenant).ExecuteDelete();
+        // 四码表 tenant_id 列已摘（EF Ignore）——清场改按本 fixture 的对象外键圈定。
+        // brands 防御性删除（当前 fixture 未用 brands，保持原清理面对称）。
+        db.InspectionBrands.Where(b => b.InspectionObjectCode == ObjCode).ExecuteDelete();
+        db.InspectionModels.Where(m => m.InspectionObjectCode == ObjCode).ExecuteDelete();
         db.InspectionParameters.Where(p => p.Code == "PAR-583").ExecuteDelete();
         db.InspectionReportNames.Where(r => r.Code == "RN-583").ExecuteDelete();
         // 父行（objects/specialties 是平台级字典，同 code 复用；清业务行即够）
@@ -107,22 +109,11 @@ public sealed class EfStorePgTest : IDisposable
         db.InspectionModels.Add(Model("M-0", "无关"));
         db.SaveChanges();
 
-        var outList = new EfCatalogStore(db).FilterModels(Tenant, null, "fire");
+        var outList = new EfCatalogStore(db).FilterModels(Tenant, ObjCode, "fire");
 
         Assert.Equal(2, outList.Count);
         Assert.Contains(outList, m => m.Code == "M-1");
         Assert.Contains(outList, m => m.Code == "M-2");
-    }
-
-    [Fact]
-    public void FilterModels_isolatedByTenant()
-    {
-        db.InspectionModels.Add(Model("M-ISO", "隔离验证"));
-        db.SaveChanges();
-
-        // 另一租户查不到本租户数据（真 SQL WHERE tenant_id 生效）
-        var other = new EfCatalogStore(db).FilterModels("PG-T-OTHER", null, null);
-        Assert.DoesNotContain(other, m => m.Code == "M-ISO");
     }
 
     [Fact]
@@ -133,7 +124,7 @@ public sealed class EfStorePgTest : IDisposable
         db.InspectionModels.Add(Model("M-Z", "z", 0));
         db.SaveChanges();
 
-        var outList = new EfCatalogStore(db).FilterModels(Tenant, null, null);
+        var outList = new EfCatalogStore(db).FilterModels(Tenant, ObjCode, null);
 
         Assert.Equal(new[] { "M-Z", "M-A", "M-B" }, outList.Select(m => m.Code).ToArray());
     }
@@ -169,8 +160,10 @@ public sealed class EfStorePgTest : IDisposable
             WitnessUnit = "wu",
             Witness = "w",
             Status = ContractStatus.Active,
-            CreatedAt = "t",
-            UpdatedAt = "t",
+            // created_at/updated_at 是真 timestamptz 列（schema.ts mode:"string"）——
+            // 占位串必须是合法 ISO 时间，"t" 过不了 ISO 转换器（42804 后继 FormatException）
+            CreatedAt = "2026-01-01T00:00:00Z",
+            UpdatedAt = "2026-01-01T00:00:00Z",
         });
         db.SaveChanges();
 
@@ -187,8 +180,8 @@ public sealed class EfStorePgTest : IDisposable
             TestCategory = "concrete",
             FlowStatus = FlowStatus.Receiving,
             FlowHistory = new List<FlowHistoryEntry>(),
-            CreatedAt = "t",
-            UpdatedAt = "t",
+            CreatedAt = "2026-01-01T00:00:00Z",
+            UpdatedAt = "2026-01-01T00:00:00Z",
         });
 
         // act 写路径同款：FindReceipt 返回 tracked 实例，原地 mutate，再 SaveReceipt
@@ -231,8 +224,8 @@ public sealed class EfStorePgTest : IDisposable
             Unit = "",
             SourceType = InspectionParameterSourceType.Official,
             SortOrder = 0,
-            CreatedAt = "t",
-            UpdatedAt = "t",
+            CreatedAt = "2026-01-01T00:00:00Z",
+            UpdatedAt = "2026-01-01T00:00:00Z",
         });
 
         var tracked = store.FindParameter("PAR-583");
@@ -244,37 +237,5 @@ public sealed class EfStorePgTest : IDisposable
         var reread = fresh.InspectionParameters.Find("PAR-583");
         Assert.NotNull(reread);
         Assert.Equal(new[] { "别名-1", "别名-2" }, reread!.Aliases);
-    }
-
-    [Fact]
-    public void SaveReportName_persistsInPlaceExtFieldsMutation()
-    {
-        var store = new EfDictionaryStore(db);
-        store.SaveReportName(new InspectionReportName
-        {
-            Code = "RN-583",
-            Name = "n",
-            FullName = "",
-            TemplatePath = "",
-            SummaryName = "",
-            ExtFields = new List<ExtFieldDef>
-            {
-                new() { Key = "k1", Label = "l1", Type = ExtFieldDefType.Text },
-            },
-            Description = "",
-            SortOrder = 0,
-            CreatedAt = "t",
-            UpdatedAt = "t",
-        });
-
-        var tracked = store.FindReportName("RN-583");
-        Assert.NotNull(tracked);
-        tracked!.ExtFields.Add(new ExtFieldDef { Key = "k2", Label = "l2", Type = ExtFieldDefType.Text });
-        store.SaveReportName(tracked);
-
-        using var fresh = TestDb.CreateContext();
-        var reread = fresh.InspectionReportNames.Find("RN-583");
-        Assert.NotNull(reread);
-        Assert.Equal(new[] { "k1", "k2" }, reread!.ExtFields.Select(f => f.Key));
     }
 }

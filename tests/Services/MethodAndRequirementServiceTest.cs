@@ -17,7 +17,6 @@ public class MethodAndRequirementServiceTest
         InspectionObjectCode = obj,
         InspectionParameterCode = param,
         AlgorithmType = algo,
-        SpecimenCount = 3,
         CreatedAt = "t",
         UpdatedAt = "t",
         SortOrder = sortOrder,
@@ -50,7 +49,7 @@ public class MethodAndRequirementServiceTest
 
     [Fact]
     [Trait("Fn", "M06.F05.I03")]
-    public void CreateRule_defaultsManualAndSpecimen1()
+    public void CreateRule_defaultsManual()
     {
         var service = new CalculationMethodService(new InMemoryMethodStore());
 
@@ -61,24 +60,7 @@ public class MethodAndRequirementServiceTest
         });
 
         Assert.Equal(CalculationAlgorithmType.Manual, r.AlgorithmType); // 默认 manual
-        Assert.Equal(1, r.SpecimenCount); // 默认 1
         Assert.Equal(r.CreatedAt, r.UpdatedAt);
-    }
-
-    [Fact]
-    [Trait("Fn", "M06.F05.I03")]
-    public void CreateRule_explicitZeroSpecimenCountLands()
-    {
-        var service = new CalculationMethodService(new InMemoryMethodStore());
-
-        var r = service.Create(new CreateCalculationMethodRequest
-        {
-            InspectionObjectCode = "OBJ-A",
-            InspectionParameterCode = "P-NEW",
-            SpecimenCount = 0,
-        });
-
-        Assert.Equal(0, r.SpecimenCount); // 显式 0 生效（对齐 springboot 纯 null create 语义）
     }
 
     [Fact]
@@ -92,21 +74,7 @@ public class MethodAndRequirementServiceTest
         var r = service.Update("OBJ-A", "P-1", new UpdateCalculationMethodRequest { Formula = "f = m*a" });
 
         Assert.Equal("f = m*a", r.Formula);
-        Assert.Equal(3, r.SpecimenCount); // 未传保留
         Assert.Equal(CalculationAlgorithmType.Formula, r.AlgorithmType);
-    }
-
-    [Fact]
-    [Trait("Fn", "M06.F05.I04")]
-    public void UpdateRule_explicitZeroSpecimenCountLands()
-    {
-        var store = new InMemoryMethodStore();
-        store.Save(Rule("OBJ-A", "P-1"));
-        var service = new CalculationMethodService(store);
-
-        var r = service.Update("OBJ-A", "P-1", new UpdateCalculationMethodRequest { SpecimenCount = 0 });
-
-        Assert.Equal(0, r.SpecimenCount); // 显式 0 生效（对齐 springboot 纯 null PATCH 语义）
     }
 
     [Fact]
@@ -200,7 +168,6 @@ public class MethodAndRequirementServiceTest
         Assert.Equal(RequirementComparison.Ge, t.Comparison);
         Assert.Equal(RequirementJudgmentMode.Manual, t.JudgmentMode);
         Assert.Equal(RequirementVerificationStatus.Draft, t.VerificationStatus);
-        Assert.Null(t.TenantId); // 无租户面：服务不再注水（Generated DTO 默认 null；序列化面随生成物，契约 required 挂账人裁）
     }
 
     [Fact]

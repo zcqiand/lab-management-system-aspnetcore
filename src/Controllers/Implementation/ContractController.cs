@@ -138,12 +138,12 @@ public sealed class SamplesController(SampleService service, ITenantContext tena
     private readonly SampleService _service = service;
     private readonly ITenantContext _tenantContext = tenantContext;
 
-    public override Task<Response21> ListSamples(
+    public override Task<Response23> ListSamples(
         [FromQuery] int? page, [FromQuery] int? pageSize,
         [FromQuery] string? receiptId, [FromQuery] string? keyword)
     {
         var items = _service.List(_tenantContext.TenantId, receiptId, keyword).ToList();
-        return Task.FromResult(new Response21
+        return Task.FromResult(new Response23
         {
             Items = items,
             Page = page ?? 1,
@@ -182,13 +182,13 @@ public sealed class TestRecordsController(TestRecordService service, ITenantCont
     private readonly TestRecordService _service = service;
     private readonly ITenantContext _tenantContext = tenantContext;
 
-    public override Task<Response22> ListTestRecords(
+    public override Task<Response24> ListTestRecords(
         [FromQuery] int? page, [FromQuery] int? pageSize,
         [FromQuery] string? sampleId, [FromQuery] string? parameterCode)
     {
         // parameterCode 接收未用（镜像 springboot：list 只按 tenant+sampleId 过滤）
         var items = _service.List(_tenantContext.TenantId, sampleId).ToList();
-        return Task.FromResult(new Response22
+        return Task.FromResult(new Response24
         {
             Items = items,
             Page = page ?? 1,
@@ -214,6 +214,6 @@ public sealed class TestRecordsController(TestRecordService service, ITenantCont
     }
 
     // M03.F03.I11 改判（生成基类是 PATCH；springboot 侧契约是 PUT —— 以生成为准）
-    public override Task<TestRecord> SetVerdict(string id, [FromBody] Body8 body) =>
+    public override Task<TestRecord> SetVerdict(string id, [FromBody] Body9 body) =>
         Task.FromResult(_service.SetVerdict(_tenantContext.TenantId, id, body.Verdict ?? ""));
 }

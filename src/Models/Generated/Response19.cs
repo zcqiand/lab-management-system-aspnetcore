@@ -34,7 +34,7 @@ namespace Lab.AspNetCore.Controllers.Generated
 
         [System.Text.Json.Serialization.JsonPropertyName("items")]
         [System.ComponentModel.DataAnnotations.Required]
-        public System.Collections.Generic.List<ReportNameParameterLink> Items { get; set; } = new System.Collections.Generic.List<ReportNameParameterLink>();
+        public System.Collections.Generic.List<InspectionReportName> Items { get; set; } = new System.Collections.Generic.List<InspectionReportName>();
 
         /// <summary>
         /// 当前实现仅回显，不切片：参照实现返回全量，无分页语义。

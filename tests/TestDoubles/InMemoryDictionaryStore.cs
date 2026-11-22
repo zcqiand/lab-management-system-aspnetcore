@@ -18,6 +18,15 @@ public sealed class InMemoryDictionaryStore : IDictionaryStore
     private readonly ConcurrentDictionary<string, ParamInterface> _interfaces = new();
     private readonly ConcurrentDictionary<string, InspectionObject> _objects = new();
 
+    // object↔specialty junction 镜像（EF 侧 FilterObjects 走共享 LabDbContext 的
+    // SpecialtyObjectLinks 子查询，此处同构种子面——真源=inspection_specialty_objects，
+    // schema.ts L295/L312；对象行的 inspectionSpecialtyCode 列已摘）。
+    private readonly ConcurrentDictionary<(string Spec, string Obj), SpecialtyObjectLink> _specialtyObject = new();
+
+    /// <summary>测试种子入口：直接挂 junction 行（生产走 junction 端点）。</summary>
+    public void SaveSpecialtyObject(SpecialtyObjectLink l) =>
+        _specialtyObject[(l.InspectionSpecialtyCode, l.InspectionObjectCode)] = l;
+
     internal static bool Kw(string? code, string? name, string? keyword)
     {
         var kw = (keyword ?? "").ToLowerInvariant();
@@ -87,7 +96,7 @@ public sealed class InMemoryDictionaryStore : IDictionaryStore
     // === 参数界面 M06.F08 ===
 
     public IReadOnlyList<ParamInterface> FilterInterfaces(string? keyword) =>
-        _interfaces.Values.Where(i => Kw(i.Code, i.Name, keyword)).OrderBy(i => i.SortOrder).ThenBy(i => i.Code).ToList();
+        _interfaces.Values.Where(i => Kw(i.Code, i.Name, keyword)).OrderBy(i => i.Code).ToList();
 
     public ParamInterface? FindInterface(string code) => _interfaces.TryGetValue(code, out var i) ? i : null;
 
@@ -99,7 +108,9 @@ public sealed class InMemoryDictionaryStore : IDictionaryStore
 
     public IReadOnlyList<InspectionObject> FilterObjects(string? specialtyCode, string? keyword) =>
         _objects.Values
-            .Where(o => string.IsNullOrEmpty(specialtyCode) || o.InspectionSpecialtyCode == specialtyCode)
+            .Where(o => string.IsNullOrEmpty(specialtyCode)
+                || _specialtyObject.Values.Any(l => l.InspectionObjectCode == o.Code
+                    && l.InspectionSpecialtyCode == specialtyCode))
             .Where(o => Kw(o.Code, o.Name, keyword))
             .OrderBy(o => o.SortOrder).ThenBy(o => o.Code)
             .ToList();

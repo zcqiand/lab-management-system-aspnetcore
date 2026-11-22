@@ -110,6 +110,10 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonPropertyName("originalRecordNo")]
         public string OriginalRecordNo { get; set; }
 
+        [System.Text.Json.Serialization.JsonPropertyName("retestMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<RetestMode>))]
+        public RetestMode? RetestMode { get; set; }
+
         [System.Text.Json.Serialization.JsonPropertyName("remark")]
         public string Remark { get; set; }
 

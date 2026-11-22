@@ -51,8 +51,12 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonPropertyName("standardCode")]
         public string StandardCode { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("requirementCode")]
-        public string RequirementCode { get; set; }
+        /// <summary>
+        /// 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ext")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.Generic.IDictionary<string, object> Ext { get; set; } = new System.Collections.Generic.Dictionary<string, object>();
 
         [System.Text.Json.Serialization.JsonPropertyName("requirement")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]

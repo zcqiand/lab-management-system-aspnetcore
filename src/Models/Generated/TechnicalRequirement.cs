@@ -32,10 +32,6 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class TechnicalRequirement
     {
 
-        [System.Text.Json.Serialization.JsonPropertyName("tenantId")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string TenantId { get; set; }
-
         [System.Text.Json.Serialization.JsonPropertyName("inspectionObjectCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionObjectCode { get; set; }

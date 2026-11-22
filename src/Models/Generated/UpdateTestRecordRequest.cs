@@ -41,8 +41,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonPropertyName("standardCode")]
         public string StandardCode { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("requirementCode")]
-        public string RequirementCode { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("ext")]
+        public System.Collections.Generic.IDictionary<string, object> Ext { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("requirement")]
         public string Requirement { get; set; }

@@ -59,20 +59,6 @@ public class CatalogServiceTest
     }
 
     [Fact]
-    [Trait("Fn", "M04.F06.I01")]
-    public void ListModels_tenantIsolation()
-    {
-        var store = new InMemoryCatalogStore();
-        var other = Model("M-X", "他租户");
-        other.TenantId = "TENANT-002";
-        store.SaveModel(other);
-        store.SaveModel(Model("M-1", "本租户"));
-        var service = new CatalogService(store);
-
-        Assert.Single(service.ListModels(Tenant, null, null));
-    }
-
-    [Fact]
     [Trait("Fn", "M04.F06.I02")]
     public void CreateModel_setsTimestampsEqual()
     {
@@ -294,7 +280,6 @@ public class CatalogServiceTest
         catalog.SaveBrand(new InspectionBrand { Code = "HRB400", TenantId = Tenant, Name = "热轧带肋", CreatedAt = "t", UpdatedAt = "t" });
         requirements.Save(new TechnicalRequirement
         {
-            TenantId = Tenant,
             InspectionObjectCode = "OBJ",
             InspectionParameterCode = "PARAM",
             JudgmentStandardCode = "STD",

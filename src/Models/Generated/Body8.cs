@@ -32,9 +32,18 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class Body8
     {
 
-        [System.Text.Json.Serialization.JsonPropertyName("verdict")]
+        [System.Text.Json.Serialization.JsonPropertyName("reportNameCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string Verdict { get; set; }
+        public string ReportNameCode { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("inspectionStandardCode")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string InspectionStandardCode { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("role")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<InspectionStandardRole>))]
+        public InspectionStandardRole Role { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 

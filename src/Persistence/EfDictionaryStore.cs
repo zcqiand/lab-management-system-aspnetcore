@@ -175,12 +175,17 @@ public sealed class EfDictionaryStore(LabDbContext db) : IDictionaryStore
     internal static IQueryable<ParamInterface> BuildFilterInterfacesQuery(LabDbContext db, string? keyword) =>
         db.ParamInterfaces
             .WhereKw(i => i.Code, i => i.Name, keyword)
-            .OrderBy(i => i.SortOrder).ThenBy(i => i.Code);
+            .OrderBy(i => i.Code);
 
+    // inspectionSpecialtyCode 列已摘（schema.ts L295/L312：专项关系真源=
+    // junction 表 inspection_specialty_objects）——过滤改走 junction 子查询，
+    // 语义=该 object 挂在该 specialty 下（EF 可翻译 EXISTS）。
     internal static IQueryable<InspectionObject> BuildFilterObjectsQuery(
         LabDbContext db, string? specialtyCode, string? keyword) =>
         db.InspectionObjects
-            .Where(o => specialtyCode == null || specialtyCode == "" || o.InspectionSpecialtyCode == specialtyCode)
+            .Where(o => specialtyCode == null || specialtyCode == ""
+                || db.SpecialtyObjectLinks.Any(l => l.InspectionObjectCode == o.Code
+                && l.InspectionSpecialtyCode == specialtyCode))
             .WhereKw(o => o.Code, o => o.Name, keyword)
             .OrderBy(o => o.SortOrder).ThenBy(o => o.Code);
 }

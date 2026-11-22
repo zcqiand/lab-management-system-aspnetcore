@@ -49,9 +49,6 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonPropertyName("summaryName")]
         public string SummaryName { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("extFields")]
-        public System.Collections.Generic.List<ExtFieldDef> ExtFields { get; set; }
-
         [System.Text.Json.Serialization.JsonPropertyName("description")]
         public string Description { get; set; }
 

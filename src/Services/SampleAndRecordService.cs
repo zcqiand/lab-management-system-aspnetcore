@@ -45,8 +45,6 @@ public sealed class SampleService(IFlowStore store)
             SupplyUnit = body.SupplyUnit ?? "",
             ArrivalDate = body.ArrivalDate ?? "",
             SamplingDate = body.SamplingDate ?? "",
-            CuringCondition = body.CuringCondition ?? "",
-            Age = body.Age ?? "",
             Ext = body.Ext is null
                 ? new Dictionary<string, string>()
                 : new Dictionary<string, string>(body.Ext), // jsonb 默认 {}
@@ -76,8 +74,6 @@ public sealed class SampleService(IFlowStore store)
         if (body.SupplyUnit is not null) s.SupplyUnit = body.SupplyUnit;
         if (body.ArrivalDate is not null) s.ArrivalDate = body.ArrivalDate;
         if (body.SamplingDate is not null) s.SamplingDate = body.SamplingDate;
-        if (body.CuringCondition is not null) s.CuringCondition = body.CuringCondition;
-        if (body.Age is not null) s.Age = body.Age;
         if (body.Ext is not null) s.Ext = new Dictionary<string, string>(body.Ext);
         if (body.Remark is not null) s.Remark = body.Remark;
         s.UpdatedAt = Now();
@@ -138,10 +134,12 @@ public sealed class TestRecordService(IFlowStore store)
             SampleId = body.SampleId,
             ParameterCode = body.ParameterCode,
             StandardCode = body.StandardCode ?? "",
-            RequirementCode = body.RequirementCode ?? "",
             Requirement = body.Requirement,
             Result = body.Result,
             Verdict = body.Verdict ?? "",
+            Ext = body.Ext is null
+                ? new Dictionary<string, object>()
+                : new Dictionary<string, object>(body.Ext), // jsonb 默认 {}
             CreatedAt = now,
             UpdatedAt = now,
         };
@@ -155,10 +153,10 @@ public sealed class TestRecordService(IFlowStore store)
         if (body.SampleId is not null) t.SampleId = body.SampleId;
         if (body.ParameterCode is not null) t.ParameterCode = body.ParameterCode;
         if (body.StandardCode is not null) t.StandardCode = body.StandardCode;
-        if (body.RequirementCode is not null) t.RequirementCode = body.RequirementCode;
         if (body.Requirement is not null) t.Requirement = body.Requirement;
         if (body.Result is not null) t.Result = body.Result;
         if (body.Verdict is not null) t.Verdict = body.Verdict;
+        if (body.Ext is not null) t.Ext = new Dictionary<string, object>(body.Ext);
         t.UpdatedAt = Now();
         store.SaveRecord(t);
         return t;

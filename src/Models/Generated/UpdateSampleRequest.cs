@@ -77,12 +77,6 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonPropertyName("samplingDate")]
         public string SamplingDate { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("curingCondition")]
-        public string CuringCondition { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("age")]
-        public string Age { get; set; }
-
         [System.Text.Json.Serialization.JsonPropertyName("ext")]
         public System.Collections.Generic.IDictionary<string, string> Ext { get; set; }
 

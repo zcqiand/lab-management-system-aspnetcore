@@ -5,6 +5,23 @@
 
 ## [Unreleased]
 
+- chore(gen-shared): gen-shared marker 刷新批（shared 413cb67，141 commit 契约累积漂移
+  收口，消费侧 mirror 同步按家族治理免批）。生成面 regen（Models/Controllers Generated +
+  新增 report-name-interfaces 面 + `RetestMode`；ExtFieldDef 三件/ParamInterfaceLink.Config
+  随契约退役）。EF 映射层漂移修复（LabDbContext）：四码表 `Ignore("TenantId")`（2026-11-09
+  人裁字典表全局化，DTO TenantId 契约面挂账）；`InspectionObject.InspectionSpecialtyCode`
+  Ignore（专项关系真源=junction 表 inspection_specialty_objects）；calc PK 补三键
+  （obj/param/standard，V018 镜像）；created_at/updated_at 全库 26 列 timestamptz 显式映射
+  （缺省 CLR string 推 text → INSERT 42804）；`retest_mode` WireNullable + HasDefaultValueSql
+  （DB default 'none' 承接，schema 语义直通）。实现层漂移修复：EfCatalogStore 四码表 16 处
+  摘 TenantId 谓词（tenantId 形参保留=契约面挂账）；EfDictionaryStore specialty 过滤改
+  junction EXISTS 子查询；DictionaryService Create/Update Object 摘 specialty 装配 +
+  SpecialtyExists 前置校验。测试面：删 FilterModels_isolatedByTenant /
+  ListModels_tenantIsolation（字典全局化后行为已退役）；InMemory 双 Store 镜像同步。
+  gate L0-L5 exit 0（212/212）。同步清单：vue/react/springboot 同批同节奏提交
+  （marker 全家族统一 413cb67）。
+  挂账（禁顺手做）：DTO TenantId/InspectionSpecialtyCode 契约面摘除（shared 契约人批另批）；
+  SampleReceiptService Create/Update 是否显式装配 RetestMode 待人示下。
 - refactor(tech-req): 技术要求全链摘除租户面（2026-11-18 账 11 收链追补，照 nextjs 624c26d
   R6-3 同形——2026-11-09 人裁 tech_req 归全局共享，DB 无 tenant_id 列）。Controller 摘
   ITenantContext（JWT 认证保留）；Service 五方法摘 tenantId；IRequirementStore 接口三键化；

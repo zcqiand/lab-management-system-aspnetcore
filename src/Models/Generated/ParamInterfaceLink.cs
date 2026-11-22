@@ -43,8 +43,11 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonPropertyName("reportNameCode")]
         public string ReportNameCode { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("config")]
-        public System.Collections.Generic.IDictionary<string, object> Config { get; set; }
+        /// <summary>
+        /// 绑定的检测依据 code，可空=不限依据。
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("inspectionStandardCode")]
+        public string InspectionStandardCode { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 

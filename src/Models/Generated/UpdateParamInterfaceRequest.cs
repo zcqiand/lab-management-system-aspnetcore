@@ -35,17 +35,11 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public string Name { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("componentPath")]
-        public string ComponentPath { get; set; }
-
         [System.Text.Json.Serialization.JsonPropertyName("description")]
         public string Description { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("isOfficial")]
-        public bool? IsOfficial { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("sortOrder")]
-        public int? SortOrder { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("version")]
+        public int? Version { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("config")]
         public System.Collections.Generic.IDictionary<string, object> Config { get; set; }

@@ -288,7 +288,6 @@ public class JunctionServiceTest
         {
             InspectionParameterCode = "P-1",
             ParamInterfaceCode = "PI-1",
-            Config = new Dictionary<string, object> { ["row"] = "level" }, // 行级 config（区别于 PI.config）
         });
     }
 

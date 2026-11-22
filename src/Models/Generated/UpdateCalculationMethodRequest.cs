@@ -42,9 +42,6 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<CalculationAlgorithmType>))]
         public CalculationAlgorithmType? AlgorithmType { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("specimenCount")]
-        public int? SpecimenCount { get; set; }
-
         [System.Text.Json.Serialization.JsonPropertyName("formula")]
         public string Formula { get; set; }
 

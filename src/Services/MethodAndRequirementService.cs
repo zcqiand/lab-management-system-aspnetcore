@@ -32,7 +32,6 @@ public sealed class CalculationMethodService(IMethodStore store)
             TestingStandardCode = body.TestingStandardCode!,
             ReportNameCode = body.ReportNameCode!,
             AlgorithmType = body.AlgorithmType ?? CalculationAlgorithmType.Manual,
-            SpecimenCount = body.SpecimenCount is null ? 1 : body.SpecimenCount.Value,
             Formula = body.Formula ?? "",
             Conditions = body.Conditions ?? "",
             RoundingRule = body.RoundingRule ?? "",
@@ -51,7 +50,6 @@ public sealed class CalculationMethodService(IMethodStore store)
         if (body.TestingStandardCode is not null) r.TestingStandardCode = body.TestingStandardCode;
         if (body.ReportNameCode is not null) r.ReportNameCode = body.ReportNameCode;
         if (body.AlgorithmType is not null) r.AlgorithmType = body.AlgorithmType.Value;
-        if (body.SpecimenCount is not null) r.SpecimenCount = body.SpecimenCount.Value;
         if (body.Formula is not null) r.Formula = body.Formula;
         if (body.Conditions is not null) r.Conditions = body.Conditions;
         if (body.RoundingRule is not null) r.RoundingRule = body.RoundingRule;

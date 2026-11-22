@@ -233,37 +233,6 @@ public class DictionaryServiceTest
     }
 
     [Fact]
-    [Trait("Fn", "M06.F07.I02")]
-    public void GetReportName_includesExtFields()
-    {
-        var store = new InMemoryDictionaryStore();
-        var svc = Svc(store);
-        svc.CreateReportName(new CreateInspectionReportNameRequest
-        {
-            Code = "RN-1",
-            Name = "报告",
-            ExtFields = new List<ExtFieldDef>
-            {
-                new() { Key = "w", Label = "水灰比", Type = ExtFieldDefType.Number },
-            },
-        });
-
-        var r = svc.GetReportName("RN-1");
-
-        Assert.Single(r.ExtFields);
-        Assert.Equal("水灰比", r.ExtFields[0].Label);
-    }
-
-    [Fact]
-    [Trait("Fn", "M06.F07.I03")]
-    public void CreateReportName_extFieldsDefaultEmpty()
-    {
-        var r = Svc().CreateReportName(new CreateInspectionReportNameRequest { Code = "RN-1", Name = "报告" });
-
-        Assert.Empty(r.ExtFields);
-    }
-
-    [Fact]
     [Trait("Fn", "M06.F07.I04")]
     public void UpdateReportName_patchSemantics()
     {
@@ -297,8 +266,8 @@ public class DictionaryServiceTest
     {
         var store = new InMemoryDictionaryStore();
         var svc = Svc(store);
-        svc.CreateInterface(new CreateParamInterfaceRequest { Code = "PI-1", ComponentPath = "/components/a" });
-        svc.CreateInterface(new CreateParamInterfaceRequest { Code = "PI-2", ComponentPath = "/components/b" });
+        svc.CreateInterface(new CreateParamInterfaceRequest { Code = "PI-1" });
+        svc.CreateInterface(new CreateParamInterfaceRequest { Code = "PI-2" });
 
         Assert.Single(svc.ListInterfaces("PI-2"));
     }
@@ -312,7 +281,6 @@ public class DictionaryServiceTest
         svc.CreateInterface(new CreateParamInterfaceRequest
         {
             Code = "PI-1",
-            ComponentPath = "/c",
             Config = new Dictionary<string, object> { ["precision"] = 2 },
         });
 
@@ -325,7 +293,7 @@ public class DictionaryServiceTest
     [Trait("Fn", "M06.F08.I03")]
     public void CreateInterface_configDefaultsEmpty()
     {
-        var i = Svc().CreateInterface(new CreateParamInterfaceRequest { Code = "PI-1", ComponentPath = "/c" });
+        var i = Svc().CreateInterface(new CreateParamInterfaceRequest { Code = "PI-1" });
 
         Assert.Empty(i.Config); // jsonb 默认 {}
     }
@@ -336,11 +304,10 @@ public class DictionaryServiceTest
     {
         var store = new InMemoryDictionaryStore();
         var svc = Svc(store);
-        svc.CreateInterface(new CreateParamInterfaceRequest { Code = "PI-1", ComponentPath = "/old" });
+        svc.CreateInterface(new CreateParamInterfaceRequest { Code = "PI-1" });
 
         var i = svc.UpdateInterface("PI-1", new UpdateParamInterfaceRequest { Name = "界面名" });
 
-        Assert.Equal("/old", i.ComponentPath); // 未传保留
         Assert.Equal("界面名", i.Name);
     }
 
@@ -355,13 +322,13 @@ public class DictionaryServiceTest
     [Trait("Fn", "M06.F02.I01")]
     public void ListObjects_specialtyFilter()
     {
+        // inspectionSpecialtyCode 列已摘（schema.ts L295/L312：专项关系真源=
+        // junction 表 inspection_specialty_objects）——过滤改走 junction，测试同构。
         var store = new InMemoryDictionaryStore();
         var svc = Svc(store);
-        svc.CreateSpecialty(new CreateInspectionSpecialtyRequest { Code = "SP-1", OfficialNo = "1", Name = "专项" });
         svc.CreateObject(new CreateInspectionObjectRequest
         {
             Code = "OBJ-1",
-            InspectionSpecialtyCode = "SP-1",
             SourceProjectNo = "P1",
             SourceProjectName = "p1",
             Name = "对象一",
@@ -369,10 +336,19 @@ public class DictionaryServiceTest
         svc.CreateObject(new CreateInspectionObjectRequest
         {
             Code = "OBJ-2",
-            InspectionSpecialtyCode = "SP-1",
             SourceProjectNo = "P2",
             SourceProjectName = "p2",
             Name = "对象二",
+        });
+        store.SaveSpecialtyObject(new SpecialtyObjectLink
+        {
+            InspectionSpecialtyCode = "SP-1",
+            InspectionObjectCode = "OBJ-1",
+        });
+        store.SaveSpecialtyObject(new SpecialtyObjectLink
+        {
+            InspectionSpecialtyCode = "SP-1",
+            InspectionObjectCode = "OBJ-2",
         });
 
         Assert.Equal(2, svc.ListObjects("SP-1", null).Count);
@@ -387,35 +363,20 @@ public class DictionaryServiceTest
 
     [Fact]
     [Trait("Fn", "M06.F02.I03")]
-    public void CreateObject_missingSpecialty_throwsRestrict() =>
-        Assert.Throws<KeyNotFoundException>(() => Svc().CreateObject(new CreateInspectionObjectRequest
-        {
-            Code = "OBJ-1",
-            InspectionSpecialtyCode = "SP-GHOST",
-            SourceProjectNo = "P",
-            SourceProjectName = "p",
-            Name = "n",
-        }));
-
-    [Fact]
-    [Trait("Fn", "M06.F02.I03")]
     public void CreateObject_mapsFields()
     {
         var store = new InMemoryDictionaryStore();
         var svc = Svc(store);
-        svc.CreateSpecialty(new CreateInspectionSpecialtyRequest { Code = "SP-1", OfficialNo = "1", Name = "专项" });
 
         var o = svc.CreateObject(new CreateInspectionObjectRequest
         {
             Code = "OBJ-1",
-            InspectionSpecialtyCode = "SP-1",
             SourceProjectNo = "P1",
             SourceProjectName = "pn",
             Name = "对象",
         });
 
         Assert.Equal("P1", o.SourceProjectNo);
-        Assert.Equal("SP-1", o.InspectionSpecialtyCode);
     }
 
     [Fact]
