@@ -57,10 +57,87 @@ public class MethodAndRequirementServiceTest
         {
             InspectionObjectCode = "OBJ-A",
             InspectionParameterCode = "P-NEW",
+            // 2026-11-22 live 分叉收口批：testingStandardCode 库列 NN+PK+FK——缺省
+            // 400 指名（R6-2 fail-fast），Create 测试体随批补齐
+            TestingStandardCode = "STD-1",
         });
 
         Assert.Equal(CalculationAlgorithmType.Manual, r.AlgorithmType); // 默认 manual
         Assert.Equal(r.CreatedAt, r.UpdatedAt);
+    }
+
+    [Fact]
+    [Trait("Fn", "M06.F05.I03")]
+    public void CreateRule_missingTestingStandard_throwsValidation()
+    {
+        // R6-2 镜像 nextjs route.ts:49-57：DB NN+PK+FK 三重约束，缺 standard 无法落库
+        // ——400 指名（fail-fast 禁兜底；收口前 = null 直落 EF → 500 实锤）
+        var service = new CalculationMethodService(new InMemoryMethodStore());
+
+        var ex = Assert.Throws<ValidationException>(() => service.Create(
+            new CreateCalculationMethodRequest
+            {
+                InspectionObjectCode = "OBJ-A",
+                InspectionParameterCode = "P-NEW",
+            }));
+
+        Assert.Contains("testingStandardCode", ex.Message);
+        Assert.Contains("必填", ex.Message);
+    }
+
+    [Fact]
+    [Trait("Fn", "M06.F05.I03")]
+    public void CreateRule_dupThreeKeys_throwsValidation()
+    {
+        // 镜像 nextjs route.ts:67-75：dup 3 键预查 → 400「已存在」（收口前 = 静默覆盖）
+        var service = new CalculationMethodService(new InMemoryMethodStore());
+        var body = new CreateCalculationMethodRequest
+        {
+            InspectionObjectCode = "OBJ-A",
+            InspectionParameterCode = "P-1",
+            TestingStandardCode = "STD-1",
+        };
+        service.Create(body);
+
+        var ex = Assert.Throws<ValidationException>(() => service.Create(
+            new CreateCalculationMethodRequest
+            {
+                InspectionObjectCode = "OBJ-A",
+                InspectionParameterCode = "P-1",
+                TestingStandardCode = "STD-1",
+            }));
+
+        Assert.Contains("已存在", ex.Message);
+    }
+
+    [Fact]
+    [Trait("Fn", "M06.F05.I02")]
+    public void GetRule_twoKeysMultiStandard_returnsStandardAscFirst()
+    {
+        // R6-1 镜像 nextjs getCalcMethodDb：2 键路径 = standard 升序首个
+        var store = new InMemoryMethodStore();
+        store.Save(new CalculationMethod
+        {
+            InspectionObjectCode = "OBJ-A",
+            InspectionParameterCode = "P-1",
+            TestingStandardCode = "STD-2",
+            AlgorithmType = CalculationAlgorithmType.Manual,
+            CreatedAt = "t",
+            UpdatedAt = "t",
+        });
+        store.Save(new CalculationMethod
+        {
+            InspectionObjectCode = "OBJ-A",
+            InspectionParameterCode = "P-1",
+            TestingStandardCode = "STD-1",
+            AlgorithmType = CalculationAlgorithmType.Formula,
+            CreatedAt = "t",
+            UpdatedAt = "t",
+        });
+
+        var r = new CalculationMethodService(store).Get("OBJ-A", "P-1");
+
+        Assert.Equal("STD-1", r.TestingStandardCode);
     }
 
     [Fact]

@@ -34,13 +34,22 @@ public static class TestDb
         }
     }
 
+    /// <summary>
+    /// 共享 NpgsqlDataSource（进程级缓存）——每 context 新建 DataSource 会令 EF
+    /// ServiceProviderCache 视为全新 options → 每 context 重建内部 IServiceProvider，
+    /// 第 21 个 context 起 ManyServiceProvidersCreatedWarning（默认按异常抛）炸真库
+    /// 测试（2026-11-22 EfMethodRequirementStorePgTest 加入后实锤）。
+    /// </summary>
+    private static readonly Npgsql.NpgsqlDataSource SharedDataSource =
+        new Npgsql.NpgsqlDataSourceBuilder(ConnectionString).EnableDynamicJson().Build();
+
     /// <summary>建 DbContext（EF 只镜像不 Migrate；表结构 = shared src/db/schema.ts 的 migrate 产物，ADR-0025/0033）。</summary>
     public static LabDbContext CreateContext()
     {
         // 5.75 起 jsonb List 写路径（flow_history 等）进真库断言，测试 context 必须与 prod
         // 同源：prod 走 NpgsqlDataSourceBuilder.EnableDynamicJson（Program.cs），此处同款挂上。
         // 缺它 = 写 List<FlowHistoryEntry> 直接 NotSupportedException（dynamic JSON 未 opt-in）。
-        var dataSource = new Npgsql.NpgsqlDataSourceBuilder(ConnectionString).EnableDynamicJson().Build();
+        var dataSource = SharedDataSource;
         var options = new DbContextOptionsBuilder<LabDbContext>()
             .UseNpgsql(dataSource)
             .UseSnakeCaseNamingConvention()

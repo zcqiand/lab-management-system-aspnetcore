@@ -177,6 +177,8 @@ app.UseExceptionHandler(errorApp =>
         context.Response.StatusCode = ex switch
         {
             KeyNotFoundException => StatusCodes.Status404NotFound,
+            // 2026-11-22 live 分叉收口批：校验失败统一 400（fail-fast 指名，禁兜底）
+            Lab.AspNetCore.Services.ValidationException => StatusCodes.Status400BadRequest,
             Lab.AspNetCore.Services.MenusUnavailableException => StatusCodes.Status503ServiceUnavailable,
             // REQ-2026-023：原生登录 saas IdP 不可达 → 五仓统一 502 SAAS_UNAVAILABLE
             Lab.AspNetCore.Services.SaasIdpUnavailableException => StatusCodes.Status502BadGateway,
@@ -185,15 +187,25 @@ app.UseExceptionHandler(errorApp =>
             SaasAuthException s => s.Status,
             _ => StatusCodes.Status500InternalServerError,
         };
-        // 统一错误码随 body 下发（仅登录路径新增，既有形状 {error} 保持不变）
+        // 统一错误码随 body 下发。2026-11-22 live 四方比对分叉收口批：
+        // KeyNotFound / Validation 两族 envelope 对齐 nextjs {code, message}
+        // （api-helpers notFound/badRequest 同形状）；其余族既有 {error} 形状保持不变。
         var code = ex switch
         {
+            Lab.AspNetCore.Services.ValidationException => "VALIDATION_ERROR",
+            KeyNotFoundException => "NOT_FOUND",
             Lab.AspNetCore.Services.SaasIdpUnavailableException => "SAAS_UNAVAILABLE",
             _ => null,
         };
         object payload = code is null
             ? new { error = ex?.Message ?? "internal error" }
-            : new { error = ex?.Message ?? "internal error", code };
+            : ex switch
+            {
+                Lab.AspNetCore.Services.SaasIdpUnavailableException
+                    => new { error = ex?.Message ?? "internal error", code },
+                _
+                    => new { code, message = ex?.Message ?? "internal error" },
+            };
         await context.Response.WriteAsJsonAsync(payload);
     }));
 

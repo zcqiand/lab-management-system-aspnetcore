@@ -5,13 +5,15 @@ using Lab.AspNetCore.Controllers.Generated;
 using Lab.AspNetCore.Data;
 
 /// <summary>
-/// M06.F05 计算方法内存存储。复合主键 = (inspectionObjectCode, inspectionParameterCode)，
-/// 平台级无 tenant（镜像 springboot inspection_calculation_methods V009）。
+/// M06.F05 计算方法内存存储。复合主键 = (inspectionObjectCode, inspectionParameterCode,
+/// testingStandardCode) 3 键（V018 镜像 EF/DB），平台级无 tenant。
 /// list 两个可选过滤（空串不过滤），排序 sortOrder asc。
+/// 2026-11-22 live 分叉收口批镜像 EfMethodStore：2 键 Find = standard 升序首个（R6-1）；
+/// 2 键 Delete = 删该 obj+param 全部 standard 行；Save 3 键唯一。
 /// </summary>
 public sealed class InMemoryMethodStore : IMethodStore
 {
-    private readonly ConcurrentDictionary<(string Obj, string Param), CalculationMethod> _rules = new();
+    private readonly ConcurrentDictionary<(string Obj, string Param, string? Std), CalculationMethod> _rules = new();
 
     private static string N(string? s) => s ?? "";
 
@@ -23,12 +25,26 @@ public sealed class InMemoryMethodStore : IMethodStore
             .ToList();
 
     public CalculationMethod? Find(string objectCode, string parameterCode) =>
-        _rules.TryGetValue((objectCode, parameterCode), out var r) ? r : null;
+        _rules.Values
+            .Where(r => r.InspectionObjectCode == objectCode
+                && r.InspectionParameterCode == parameterCode)
+            .OrderBy(r => r.TestingStandardCode)
+            .FirstOrDefault();
 
-    public void Save(CalculationMethod r) => _rules[(r.InspectionObjectCode, r.InspectionParameterCode)] = r;
+    public void Save(CalculationMethod r) =>
+        _rules[(r.InspectionObjectCode, r.InspectionParameterCode, r.TestingStandardCode)] = r;
 
-    public bool Delete(string objectCode, string parameterCode) =>
-        _rules.TryRemove((objectCode, parameterCode), out _);
+    public bool Delete(string objectCode, string parameterCode)
+    {
+        var victims = _rules.Keys
+            .Where(k => k.Obj == objectCode && k.Param == parameterCode)
+            .ToList();
+        foreach (var k in victims)
+        {
+            _rules.TryRemove(k, out _);
+        }
+        return victims.Count > 0;
+    }
 }
 
 /// <summary>

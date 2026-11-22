@@ -5,6 +5,26 @@
 
 ## [Unreleased]
 
+- fix(calc-techreq): live 四方比对 4 实现语义分叉收口（2026-11-22 CT live 实锤，nextjs
+  形状为真源）。① POST /api/calculation-methods 缺 testingStandardCode：EF PK null
+  → 500 → 改 fail-fast 400 `{"code":"VALIDATION_ERROR","message":"testingStandardCode
+  必填（库列非空且为主键成员）"}`（禁兜底塞默认值）；加 dup 3 键预查 → 400「已存在
+  （object+parameter+standard）」（镜像 nextjs route.ts:49-75）；② calc 复合键
+  GET/PUT/DELETE 全线 400：EfMethodStore 仍以 2 键调 EF Find（PK 已 3 键 V018）
+  → ArgumentException → handler 映 400——改查询式（2 键路径=standard 升序首个，
+  R6-1；Delete=删 obj+param 全部 standard 行，nextjs 同语义；Upsert 谓词补
+  standard 维防跨标准行互吞）；③ tr 三键 GET/PUT 400：EfRequirementStore Find
+  传 4 值（PK 8 键 V020）→ 补满 8 实参（'' 哨兵行精确寻址）；④ 错误 envelope：
+  Program.cs 异常映射 KeyNotFound→404 `{code:"NOT_FOUND",message}`（nextjs
+  api-helpers notFound 同形）、新增 ValidationException→400
+  `{code:"VALIDATION_ERROR",message}`（其余族 {error} 形状不变）。测试：新增
+  ErrorEnvelopeTest（WebApplicationFactory 真管线锁 envelope 形状，RealDb）+
+  EfMethodRequirementStorePgTest（EF store 真库语义，RealDb）+ 3 fnTest（缺
+  standard/dup 3 键/2 键 multi-standard）；TestDb NpgsqlDataSource 进程级缓存
+  （每 context 新建 → EF 第 21 个 context 起 ManyServiceProvidersCreatedWarning
+  炸真库测试实锤）；InMemoryMethodStore 镜像 3 键语义。red-first 双轮取证
+  （9 红→绿 / 5 红→绿），gate L0-L5 exit 0（225/225）。同步清单：无（本仓实现
+  层私有分叉，契约面零改动）。
 - chore(gen-shared): gen-shared marker 刷新批（shared 413cb67，141 commit 契约累积漂移
   收口，消费侧 mirror 同步按家族治理免批）。生成面 regen（Models/Controllers Generated +
   新增 report-name-interfaces 面 + `RetestMode`；ExtFieldDef 三件/ParamInterfaceLink.Config

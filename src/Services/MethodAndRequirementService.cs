@@ -19,6 +19,20 @@ public sealed class CalculationMethodService(IMethodStore store)
 
     public CalculationMethod Create(CreateCalculationMethodRequest body)
     {
+        // 2026-11-22 live 四方比对分叉收口（R6-2 镜像 nextjs calculation-methods/route.ts）：
+        // testingStandardCode 契约可空但 DB NN+PK+FK 三重约束——缺省 fail-fast 400 指名
+        // （禁兜底塞默认值；收口前 null 直落 EF → "primary key property is null" 500 实锤）
+        if (string.IsNullOrEmpty(body.TestingStandardCode))
+        {
+            throw new ValidationException("testingStandardCode 必填（库列非空且为主键成员）");
+        }
+        // dup 3 键预查 → 400「已存在」（nextjs route.ts:67-75 同形状；收口前 = 静默覆盖）
+        var dup = store.Filter(body.InspectionObjectCode, body.InspectionParameterCode)
+            .Any(r => r.TestingStandardCode == body.TestingStandardCode);
+        if (dup)
+        {
+            throw new ValidationException("计算方法已存在（object+parameter+standard）");
+        }
         var now = Now();
         var r = new CalculationMethod
         {
