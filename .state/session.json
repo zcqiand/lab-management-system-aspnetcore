@@ -1,19 +1,27 @@
 {
   "schema": 1,
   "project": "lab-management-system-aspnetcore",
-  "current_task": "账 11 批T tech_req 全链摘租户（2026-11-09 人裁全局化，nextjs R6-3 同形）已六仓收官",
+  "current_task": "共享契约漂移追补批收官（2026-12-07，19ec2af + dd716a3，gate L0-L5 exit 0）",
   "done": [
-    "tech_req 摘租户收官（账 11 批T，f0ba045）"
+    "fix(shared-drift) 19ec2af：gen-shared 刷 a13c54d（0013 参数摘 4 列/V019 calc 摘 reportNameCode/Print*+Calc* 生成物首入）+ LabDbContext 三镜像（Aliases jsonb 摘/TR PK 8→9 列 0016/ParamInterfaceLink HasNoKey）+ SaveParamInterface keyless 原生 SQL upsert + EfRequirementStore 9 键 Find/Save/Delete + 服务面 PK 列摘 patch（calc testingStandardCode/TR conditions+五变体）",
+    "chore(cors) dd716a3：.env.production 补 lab-angular prod origin（本仓 gitignored，空标记 commit 记录）",
+    "gate L0-L5 exit 0（224/224）；2026-11-24 T6 挂起已随本批消解（patch-generated.py 无需人批，gen-shared 正门直通）"
   ],
-  "next": "无；8 预存红（SchemaTest+EfStorePgTest×7）在案挂账 52",
+  "next": [
+    "push 待人批；3fb13e1 deploy 排期仍在待人裁清单",
+    "CalcController/PrintController 生成物已入仓但 Implementation 未实现（R3+/R5 归 calc/print 批）"
+  ],
   "open_questions": [
-    "挂账 49 DTO tenantId 契约面/50 Fork A dup 语义/51 Fork B 三键作用域——三项待人裁"
+    "shared 0000_target_ddl.sql 快照陈旧——人批面另批"
   ],
   "dont": [
-    "禁顺手刷新 gen-shared marker（挂账 52，生成面重浇须另批）",
-    "禁断言 Fork A/B 语义（待人裁）"
+    "勿再改 LabDbContextSchemaTest 迁就模型——它是漂移防线 oracle（规则=模型⊆库/库 NN⊆模型/PK 集合全等）",
+    "ParamInterfaceLink 是 keyless 实体：禁 EfStoreOps.Upsert/Add，写侧只走 SaveParamInterface 的原生 SQL",
+    "TR/calc 的 PK 成员（conditions/五变体/testingStandardCode）不可经 update patch——测试 pkMembersNotPatchable 锁死",
+    "gate 前查 netstat :5204（dev server 锁 build 产物 MSB3027/3021）",
+    "phase lock：写测试后出红须 gate --only L4 真红证据 + phase --to green；证据须晚于入红时刻（改完测试全绿会卡证据，先留红再修）"
   ],
   "active_branch": "master",
-  "last_session_at": "2026-09-19",
-  "last_session_summary": "--all 三轮固定 FAIL L3：220ee0f（M03 act 模式）删 ReportFlowService.FlowQueue/SubmitAction 未同步 tests/Services/ReportFlowServiceTest.cs → CS1061×10+CS1503。运行时 src 可编译：live 栈 5204 正常起（B 段 live 4-way 在用）"
+  "last_session_at": "2026-12-07",
+  "last_session_summary": "漂移追补批：19ec2af（drift 40 文件）+ dd716a3（CORS 空标记），T6 挂起一并消解，全绿"
 }
