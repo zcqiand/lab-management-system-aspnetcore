@@ -43,9 +43,6 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonPropertyName("testingStandardCode")]
         public string TestingStandardCode { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("reportNameCode")]
-        public string ReportNameCode { get; set; }
-
         [System.Text.Json.Serialization.JsonPropertyName("algorithmType")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<CalculationAlgorithmType>))]

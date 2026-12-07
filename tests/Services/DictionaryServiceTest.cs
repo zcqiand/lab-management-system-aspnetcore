@@ -87,16 +87,12 @@ public class DictionaryServiceTest
         {
             Code = "P-1",
             Name = "抗压强度",
-            RawName = "r",
-            CanonicalName = "c",
             SourceType = InspectionParameterSourceType.Official,
         });
         svc.CreateParameter(new CreateInspectionParameterRequest
         {
             Code = "P-2",
             Name = "抗折强度",
-            RawName = "r",
-            CanonicalName = "c",
             SourceType = InspectionParameterSourceType.Custom,
         });
 
@@ -112,22 +108,22 @@ public class DictionaryServiceTest
 
     [Fact]
     [Trait("Fn", "M06.F03.I03")]
-    public void CreateParameter_defaultsOfficialAndEmptyAliases()
+    public void CreateParameter_defaultsOfficialSourceType()
     {
+        // 0013 摘列后 create 面只剩 code/name + 可选 unit/sourceType/sortOrder；
+        // rawName/canonicalName/methodText/aliases 退役（DTO 不再携带）
         var p = Svc().CreateParameter(new CreateInspectionParameterRequest
         {
             Code = "P-1",
             Name = "抗压",
-            RawName = "r",
-            CanonicalName = "c",
         });
 
-        Assert.Empty(p.Aliases); // 默认 []
+        Assert.Equal(InspectionParameterSourceType.Official, p.SourceType); // 缺省 official
     }
 
     [Fact]
     [Trait("Fn", "M06.F03.I04")]
-    public void UpdateParameter_aliasesReplaceWholeList()
+    public void UpdateParameter_updatesUnitAndSourceType()
     {
         var store = new InMemoryDictionaryStore();
         var svc = Svc(store);
@@ -135,17 +131,16 @@ public class DictionaryServiceTest
         {
             Code = "P-1",
             Name = "抗压",
-            RawName = "r",
-            CanonicalName = "c",
-            Aliases = new List<string> { "旧别名" },
         });
 
         var p = svc.UpdateParameter("P-1", new UpdateInspectionParameterRequest
         {
-            Aliases = new List<string> { "别名A", "别名B" },
+            Unit = "MPa",
+            SourceType = InspectionParameterSourceType.Custom,
         });
 
-        Assert.Equal(2, p.Aliases.Count); // 整体替换
+        Assert.Equal("MPa", p.Unit);
+        Assert.Equal(InspectionParameterSourceType.Custom, p.SourceType);
         Assert.Equal("抗压", p.Name); // 未传保留
     }
 
@@ -155,7 +150,7 @@ public class DictionaryServiceTest
     {
         var store = new InMemoryDictionaryStore();
         var svc = Svc(store);
-        svc.CreateParameter(new CreateInspectionParameterRequest { Code = "P-1", Name = "n", RawName = "r", CanonicalName = "c" });
+        svc.CreateParameter(new CreateInspectionParameterRequest { Code = "P-1", Name = "n" });
 
         svc.DeleteParameter("P-1");
         Assert.Empty(svc.ListParameters(null, null));

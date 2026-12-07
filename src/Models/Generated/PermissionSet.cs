@@ -46,4 +46,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 字段键对账失败（缺键/多键对称差；400 锁形，附缺失键清单）。
+    /// </summary>
 }

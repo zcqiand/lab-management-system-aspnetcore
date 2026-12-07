@@ -38,13 +38,12 @@ public sealed class CalculationMethodService(IMethodStore store)
         {
             InspectionObjectCode = body.InspectionObjectCode,
             InspectionParameterCode = body.InspectionParameterCode,
-            // 可空引用列缺省必须写 NULL 而非 ""：testing_standard_code / report_name_code 带
-            // calc_rule_standard_fk / calc_rule_report_fk（SET NULL），"" 非合法 code → 23503 → 500
+            // 可空引用列缺省必须写 NULL 而非 ""：testing_standard_code 带
+            // calc_rule_standard_fk（SET NULL），"" 非合法 code → 23503 → 500
             // （5.54 live 全量 aspnetcore 实证；springboot/nextjs 缺省均存 NULL）。
             // `!` 治 generated 非空注解（REQ-2026-001 NSwag optional→非空缺口，读侧由
             // LabDbContext 全局 IsNullable 兜底）——列真可空，null 落库合法。
             TestingStandardCode = body.TestingStandardCode!,
-            ReportNameCode = body.ReportNameCode!,
             AlgorithmType = body.AlgorithmType ?? CalculationAlgorithmType.Manual,
             Formula = body.Formula ?? "",
             Conditions = body.Conditions ?? "",
@@ -61,8 +60,8 @@ public sealed class CalculationMethodService(IMethodStore store)
     public CalculationMethod Update(string objectCode, string parameterCode, UpdateCalculationMethodRequest body)
     {
         var r = Get(objectCode, parameterCode);
-        if (body.TestingStandardCode is not null) r.TestingStandardCode = body.TestingStandardCode;
-        if (body.ReportNameCode is not null) r.ReportNameCode = body.ReportNameCode;
+        // testingStandardCode 是 V018 三键 PK 成员且 2 段路径=族内 standard 升序首行
+        // （nextjs 形状真源）——PK 列不可经 update 改写（镜像 springboot applyUpdate 摘行）。
         if (body.AlgorithmType is not null) r.AlgorithmType = body.AlgorithmType.Value;
         if (body.Formula is not null) r.Formula = body.Formula;
         if (body.Conditions is not null) r.Conditions = body.Conditions;
@@ -146,7 +145,8 @@ public sealed class TechnicalRequirementService(IRequirementStore store)
     public TechnicalRequirement Update(string objectCode, string parameterCode, string standardCode, UpdateTechnicalRequirementRequest body)
     {
         var t = Get(objectCode, parameterCode, standardCode);
-        if (body.Conditions is not null) t.Conditions = body.Conditions;
+        // conditions + 五变体 brand/model/spec/grade/sieve 均 9 列 PK 成员（V020+0016）——
+        // PK 列不可经 update 改（镜像 rails apply_update 摘列同一裁定）。
         if (body.ValueType is not null) t.ValueType = body.ValueType.Value;
         if (body.MinValue is not null) t.MinValue = body.MinValue.Value;
         if (body.MaxValue is not null) t.MaxValue = body.MaxValue.Value;
@@ -159,11 +159,6 @@ public sealed class TechnicalRequirementService(IRequirementStore store)
         if (body.Clause is not null) t.Clause = body.Clause;
         if (body.SourcePage is not null) t.SourcePage = body.SourcePage.Value;
         if (body.SourceHash is not null) t.SourceHash = body.SourceHash;
-        if (body.Brand is not null) t.Brand = body.Brand;
-        if (body.Model is not null) t.Model = body.Model;
-        if (body.Grade is not null) t.Grade = body.Grade;
-        if (body.Spec is not null) t.Spec = body.Spec;
-        if (body.Sieve is not null) t.Sieve = body.Sieve;
         if (body.Remark is not null) t.Remark = body.Remark;
         if (body.SortOrder is not null) t.SortOrder = body.SortOrder.Value;
         t.UpdatedAt = Now();

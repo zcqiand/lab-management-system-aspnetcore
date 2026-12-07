@@ -40,20 +40,6 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Name { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("rawName")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string RawName { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("canonicalName")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string CanonicalName { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("methodText")]
-        public string MethodText { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("aliases")]
-        public System.Collections.Generic.List<string> Aliases { get; set; }
-
         [System.Text.Json.Serialization.JsonPropertyName("unit")]
         public string Unit { get; set; }
 

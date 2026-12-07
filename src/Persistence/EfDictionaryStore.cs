@@ -350,9 +350,18 @@ public sealed class EfJunctionStore(LabDbContext db) : IJunctionStore
     {
         Require(db.InspectionParameters.Any(p => p.Code == l.InspectionParameterCode), "parameter", l.InspectionParameterCode);
         Require(db.ParamInterfaces.Any(i => i.Code == l.ParamInterfaceCode), "param-interface", l.ParamInterfaceCode);
-        EfStoreOps.Upsert(db, db.ParamInterfaceLinks, l,
-            x => x.InspectionParameterCode == l.InspectionParameterCode
-                && x.ParamInterfaceCode == l.ParamInterfaceCode);
+        // 表无 PK（2026-11-30 人批 4 列 NULLS NOT DISTINCT 唯一 pil_scope_unique）——
+        // keyless 实体不可 tracked/Add，EfStoreOps.Upsert 不适用；upsert 语义保持
+        // 「4 键命中即整体覆写」，走原生 SQL（ExecuteSql 插值 = 参数化，非拼接）。
+        // NULL 维度冲突由 NULLS NOT DISTINCT 唯一约束承接（PG15+ ON CONFLICT 可推断）。
+        db.Database.ExecuteSql($"""
+            INSERT INTO inspection_param_interface_links
+                (inspection_parameter_code, param_interface_code, report_name_code, inspection_standard_code)
+            VALUES ({l.InspectionParameterCode}, {l.ParamInterfaceCode}, {l.ReportNameCode}, {l.InspectionStandardCode})
+            ON CONFLICT (inspection_parameter_code, param_interface_code, report_name_code, inspection_standard_code)
+            DO UPDATE SET report_name_code = EXCLUDED.report_name_code,
+                          inspection_standard_code = EXCLUDED.inspection_standard_code
+            """);
     }
 
     private static InspectionStandardRole ParseRole(string role) =>

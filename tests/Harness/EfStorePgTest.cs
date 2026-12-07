@@ -205,37 +205,8 @@ public sealed class EfStorePgTest : IDisposable
         Assert.Equal(FlowAction.Return, reread.FlowHistory[0].Action);
     }
 
-    // 5.83 潜伏面回归：Upsert 的 jsonb List 属性（InspectionParameter.Aliases /
-    // InspectionReportName.ExtFields）与 5.75 SaveReceipt 同根——EF ValueComparer 引用快照
-    // 令「tracked 实例原地 mutate 再 Save(自身)」的 jsonb 变更静默不落库。现行写路径
-    // （DictionaryService）全为新实例赋值无活 bug，本组测试锁 Upsert 防御性新实例拷贝语义。
-    [Fact]
-    public void SaveParameter_persistsInPlaceAliasesMutation()
-    {
-        var store = new EfDictionaryStore(db);
-        store.SaveParameter(new InspectionParameter
-        {
-            Code = "PAR-583",
-            Name = "n",
-            RawName = "n",
-            CanonicalName = "n",
-            MethodText = "",
-            Aliases = new List<string> { "别名-1" },
-            Unit = "",
-            SourceType = InspectionParameterSourceType.Official,
-            SortOrder = 0,
-            CreatedAt = "2026-01-01T00:00:00Z",
-            UpdatedAt = "2026-01-01T00:00:00Z",
-        });
-
-        var tracked = store.FindParameter("PAR-583");
-        Assert.NotNull(tracked);
-        tracked!.Aliases.Add("别名-2");
-        store.SaveParameter(tracked);
-
-        using var fresh = TestDb.CreateContext();
-        var reread = fresh.InspectionParameters.Find("PAR-583");
-        Assert.NotNull(reread);
-        Assert.Equal(new[] { "别名-1", "别名-2" }, reread!.Aliases);
-    }
+    // 5.83 潜伏面回归：Upsert 的 jsonb List 属性与 5.75 SaveReceipt 同根——EF ValueComparer
+    // 引用快照令「tracked 实例原地 mutate 再 Save(自身)」的 jsonb 变更静默不落库。原_subject_
+    // InspectionParameter.Aliases / InspectionReportName.ExtFields 已随 0007/0013 摘列退役，
+    // 字典实体再无 jsonb List 属性——防回归语义由 SaveReceipt flowHistory 测试继续承担。
 }

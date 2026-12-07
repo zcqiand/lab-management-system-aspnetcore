@@ -71,10 +71,6 @@ public sealed class DictionaryService(IDictionaryStore store)
         {
             Code = body.Code,
             Name = body.Name,
-            RawName = body.RawName ?? "",
-            CanonicalName = body.CanonicalName ?? "",
-            MethodText = body.MethodText ?? "",
-            Aliases = body.Aliases?.ToList() ?? new List<string>(),
             Unit = body.Unit ?? "",
             SourceType = body.SourceType ?? InspectionParameterSourceType.Official,
             SortOrder = body.SortOrder ?? 0,
@@ -89,10 +85,6 @@ public sealed class DictionaryService(IDictionaryStore store)
     {
         var p = GetParameter(code);
         if (body.Name is not null) p.Name = body.Name;
-        if (body.RawName is not null) p.RawName = body.RawName;
-        if (body.CanonicalName is not null) p.CanonicalName = body.CanonicalName;
-        if (body.MethodText is not null) p.MethodText = body.MethodText;
-        if (body.Aliases is not null) p.Aliases = body.Aliases.ToList(); // 整体替换
         if (body.Unit is not null) p.Unit = body.Unit;
         if (body.SourceType is not null) p.SourceType = body.SourceType.Value;
         if (body.SortOrder is not null) p.SortOrder = body.SortOrder.Value;

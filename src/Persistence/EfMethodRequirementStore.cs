@@ -70,22 +70,24 @@ public sealed class EfRequirementStore(LabDbContext db) : IRequirementStore
             .ThenBy(t => t.Grade)
             .ThenBy(t => t.Sieve);
 
-    // SQL PK = 8 列（三业务键 + 变体族，V020 镜像 SSOT；tenant_id 已摘——2026-11-09 人裁
-    // tech_req 归全局共享，DB 无列，账 11 收链）。
+    // SQL PK = 9 列（三业务键 + conditions + 变体族，V020+0016 镜像 SSOT；tenant_id 已摘
+    // ——2026-11-09 人裁 tech_req 归全局共享，DB 无列，账 11 收链）。
     // 三键接口 = 精确命中变体族 '' 行（'' 哨兵=不限维度；现库变体行全 ''，行级即族级；
-    // 变体行族级语义无消费方，不顺手做——spring 同裁定）。Find 第 4 实参=HasKeys 序的 brand 位。
+    // 变体行族级语义无消费方，不顺手做——spring 同裁定）。Find 第 4 实参=HasKeys 序的
+    // conditions 位。
     public TechnicalRequirement? Find(string objectCode, string parameterCode, string standardCode) =>
-        // 8 键 PK 必须传满 8 实参（HasKeys 序 obj/param/std/brand/model/spec/grade/sieve）——
-        // 旧代码传 4 值 → EF ArgumentException → 400（CT live 实锤 tr PUT/GET 死键应 404、
-        // 活键应 200）。'' 哨兵 = 精确命中变体族 '' 行（账 51 人裁）。
+        // 9 键 PK 必须传满 9 实参（HasKeys 序 obj/param/std/conditions/brand/model/spec/
+        // grade/sieve）——实参数错 → EF ArgumentException → 400（CT live 实锤 tr PUT/GET
+        // 死键应 404、活键应 200）。'' 哨兵 = 精确命中变体族 '' 行（账 51 人裁）。
         db.TechnicalRequirements.Find(
-            objectCode, parameterCode, standardCode, "", "", "", "", "");
+            objectCode, parameterCode, standardCode, "", "", "", "", "", "");
 
     public void Save(TechnicalRequirement t) =>
         EfStoreOps.Upsert(db, db.TechnicalRequirements, t,
             x => x.InspectionObjectCode == t.InspectionObjectCode
                 && x.InspectionParameterCode == t.InspectionParameterCode
                 && x.JudgmentStandardCode == t.JudgmentStandardCode
+                && x.Conditions == t.Conditions
                 && x.Brand == t.Brand
                 && x.Model == t.Model
                 && x.Spec == t.Spec
@@ -95,7 +97,7 @@ public sealed class EfRequirementStore(LabDbContext db) : IRequirementStore
     public bool Delete(string objectCode, string parameterCode, string standardCode)
     {
         var existing = db.TechnicalRequirements.Find(
-            objectCode, parameterCode, standardCode, "", "", "", "", "");
+            objectCode, parameterCode, standardCode, "", "", "", "", "", "");
         if (existing is null)
         {
             return false;

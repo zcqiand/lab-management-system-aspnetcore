@@ -2,9 +2,9 @@
   "db_synced_sha": "4587566fec82a491793d93e924d3a1cc19f83554",
   "db_synced_at": "2026-09-13T01:05:30.405086+00:00",
   "db_synced_cmd": "sync-db.sh",
-  "shared_sha": "413cb677ce12f8c0115718a6ddfce96227b68868",
+  "shared_sha": "a13c54dd0cfd56e9ee9bb20ead7c157181e375fb",
   "consumer_repo": "lab-management-system-aspnetcore",
-  "api_synced_sha": "413cb677ce12f8c0115718a6ddfce96227b68868",
-  "api_synced_at": "2026-11-22T01:05:52.876473+00:00",
+  "api_synced_sha": "a13c54dd0cfd56e9ee9bb20ead7c157181e375fb",
+  "api_synced_at": "2026-12-07T13:02:34.297483+00:00",
   "api_synced_cmd": "gen-shared.sh"
 }

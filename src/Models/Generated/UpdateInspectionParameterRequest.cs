@@ -35,18 +35,6 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public string Name { get; set; }
 
-        [System.Text.Json.Serialization.JsonPropertyName("rawName")]
-        public string RawName { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("canonicalName")]
-        public string CanonicalName { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("methodText")]
-        public string MethodText { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("aliases")]
-        public System.Collections.Generic.List<string> Aliases { get; set; }
-
         [System.Text.Json.Serialization.JsonPropertyName("unit")]
         public string Unit { get; set; }
 

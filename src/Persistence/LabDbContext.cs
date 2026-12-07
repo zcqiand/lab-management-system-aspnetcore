@@ -129,9 +129,11 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         b.Entity<TechnicalRequirement>(e =>
         {
             e.ToTable("inspection_technical_requirements");
-            // V020（账 11 收链镜像，shared 0010_red_surge）：PK 扩为 8 列——三业务键 + 变体族
-            // brand/model/spec/grade/sieve（'' 哨兵=不限维度，镜像 SSOT）。变体列映射为非空
-            // string（EF required），写侧 null 归一 '' 见 MethodAndRequirementService.Create。
+            // V020（账 11 收链镜像，shared 0010_red_surge）+ 0016（conditions 升 PK 第 4 键）：
+            // PK 共 9 列——三业务键 + conditions + 变体族 brand/model/spec/grade/sieve
+            // （'' 哨兵=不限维度，镜像 SSOT）。变体列与 conditions 映射为非空 string
+            // （EF required），写侧 null 归一 '' 见 MethodAndRequirementService.Create；
+            // PK 列不可经 update 改（同批摘 patch 面）。
             // tenant_id 已摘（2026-11-09 人裁 tech_req 归全局共享，DB 无列，账 11 收链）——
             // 契约面随后同步摘 TenantId（shared 141 commit regen），EF 侧无需 Ignore。
             e.HasKey(x => new
@@ -139,6 +141,7 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
                 x.InspectionObjectCode,
                 x.InspectionParameterCode,
                 x.JudgmentStandardCode,
+                x.Conditions,
                 x.Brand,
                 x.Model,
                 x.Spec,
@@ -172,7 +175,6 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         {
             e.ToTable("inspection_parameters");
             e.HasKey(x => x.Code);
-            e.Property(x => x.Aliases).HasColumnType("jsonb");
             e.Property(x => x.SourceType).HasConversion(Wire<InspectionParameterSourceType>());
             e.Ignore(x => x.AdditionalProperties);
         });
@@ -250,11 +252,12 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         b.Entity<ParamInterfaceLink>(e =>
         {
             e.ToTable("inspection_param_interface_links");
-            e.HasKey(x => new { x.InspectionParameterCode, x.ParamInterfaceCode });
-            // config 已摘（shared 契约 regen 移除 ParamInterfaceLink.Config）——DB 列残留由 EF 忽略。
-            // 同上：report_name_code 列可空（schema.ts 无 notNull），DTO 无 ? 注解
-            // → NRT 推断 required，NULL 行物化即 500（REQ-2026-001 live 实证）
-            e.Property(x => x.ReportNameCode).IsRequired(false);
+            // 表无 PK（2026-11-30 人批：PK 撤除改 4 列 NULLS NOT DISTINCT 唯一约束
+            // pil_scope_unique——link 的 report/standard 维度允许 NULL 重叠，2 键 HasKey
+            // 与库背离开红 LabDbContextSchemaTest）。keyless 实体不可被 tracked/Add：
+            // 写侧换原生 SQL upsert（EfDictionaryStore.SaveParamInterface，ExecuteSql
+            // 插值=参数化），读/删侧 AsNoTracking 查询与 ExecuteDelete 不受限。
+            e.HasNoKey();
             e.Ignore(x => x.AdditionalProperties);
         });
 

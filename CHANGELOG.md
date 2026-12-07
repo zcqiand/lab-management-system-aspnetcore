@@ -5,6 +5,34 @@
 
 ## [Unreleased]
 
+- fix(shared-drift): **共享契约漂移追补批——gen-shared 刷新 marker 413cb67→a13c54d +
+  三域 EF/服务面镜像（2026-12-07，gate L0-L5 全绿 exit 0）**。五面：
+  ① gen-shared 重生成（LabDbContextSchemaTest 漂移防线驱动：检测参数摘
+  rawName/canonicalName/methodText/aliases（0013）、calc 摘 reportNameCode（V019/
+  2026-11-24 人批）；Print* DTO/controller 首入仓（print 契约随 shared）；
+  ② LabDbContext：InspectionParameter.Aliases jsonb 映射摘除；TechnicalRequirement
+  PK 8→9 列（conditions 升第 4 键，0016）；ParamInterfaceLink HasKey(2 键)→HasNoKey
+  （2026-11-30 人批：表无 PK，4 列 NULLS NOT DISTINCT 唯一 pil_scope_unique）；
+  ③ EfDictionaryStore.SaveParamInterface 改 keyless 原生 SQL upsert（EF keyless 实体
+  不可 tracked/Add；ExecuteSql 插值=参数化，ON CONFLICT 保 upsert-overwrite 语义）；
+  ④ EfRequirementStore Find/Save/Delete 升 9 键（HasKeys 序 conditions '' 第 4 实参
+  ——8 实参调 Find 抛 ArgumentException→400，CT live 实锤死键应 404）；⑤ 服务面
+  PK 列摘 patch：calc Update 摘 testingStandardCode（V018 三键 PK 成员）、TR Update
+  摘 conditions+五变体 brand/model/spec/grade/sieve（镜像 rails apply_update 摘列
+  同一裁定）。测试面同批：DictionaryServiceTest 4 用例重写（0013 形状）、
+  EfStorePgTest aliases 原地 mutate 回归测试退役（主题列已摘，防回归语义由
+  SaveReceipt flowHistory 承担）、fixtures 补 9 键 '' 哨兵、
+  UpdateRequirement_fourDimensionFields → pkMembersNotPatchable。phase lock 红灯
+  证据三入三出（L4 真 red），未用 --force。兄弟仓同步清单：无（本仓单边欠账追补）。
+
+- chore(cors): **.env.production LAB_CORS_ALLOWED_ORIGINS 补 lab-angular prod origin
+  （2026-12-07，angular X15 槽位进 deploy 链前置件收尾，nextjs 30cdb3d 同款）**——
+  家族 L0.5 synced key 值漂移收口：nextjs .env.production 已带
+  `https://lab-angular.xiangru.uk`，本仓跟进同值；deploy 脚本 bootstrap printf
+  初值/append_if_missing 缺省值已含本域，origin 级 reconcile 随下次本仓 tag
+  deploy 对存量 env-file 生效。兄弟仓同步清单：lab-kotlin / lab-rails /
+  lab-springboot 同批同值（本条），lab-nextjs 30cdb3d 在册。
+
 - fix(calc-techreq): live 四方比对 4 实现语义分叉收口（2026-11-22 CT live 实锤，nextjs
   形状为真源）。① POST /api/calculation-methods 缺 testingStandardCode：EF PK null
   → 500 → 改 fail-fast 400 `{"code":"VALIDATION_ERROR","message":"testingStandardCode

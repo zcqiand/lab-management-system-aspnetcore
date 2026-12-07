@@ -91,9 +91,6 @@ public sealed class EfMethodRequirementStorePgTest : IDisposable
             {
                 Code = ParamCode,
                 Name = "PG 测试参数",
-                RawName = "PG 测试参数",
-                CanonicalName = "PG 测试参数",
-                Aliases = new List<string>(),
                 SourceType = InspectionParameterSourceType.Official,
                 SortOrder = 9_999,
                 CreatedAt = "2026-01-01T00:00:00Z",
@@ -140,6 +137,7 @@ public sealed class EfMethodRequirementStorePgTest : IDisposable
         InspectionObjectCode = obj,
         InspectionParameterCode = param,
         JudgmentStandardCode = std,
+        Conditions = "", // 0016：conditions 升 9 列 PK 第 4 键，'' 哨兵
         ValueType = RequirementValueType.Numeric,
         Comparison = RequirementComparison.Ge,
         JudgmentMode = RequirementJudgmentMode.Manual,

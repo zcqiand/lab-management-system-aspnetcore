@@ -199,6 +199,12 @@ public class MethodAndRequirementServiceTest
             InspectionObjectCode = obj,
             InspectionParameterCode = param,
             JudgmentStandardCode = std,
+            Conditions = "", // 0016：conditions 升 9 列 PK 第 4 键，'' 哨兵
+            Brand = "", // V020 变体族 '' 哨兵（镜像 DB 行）
+            Model = "",
+            Grade = "",
+            Spec = "",
+            Sieve = "",
             VerificationStatus = status,
             ValueType = RequirementValueType.Numeric,
             CreatedAt = "t",
@@ -308,24 +314,33 @@ public class MethodAndRequirementServiceTest
 
     [Fact]
     [Trait("Fn", "M06.F06.I04")]
-    public void UpdateRequirement_fourDimensionFields()
+    public void UpdateRequirement_pkMembersNotPatchable()
     {
+        // V020+0016：conditions + 五变体 brand/model/spec/grade/sieve 均 9 列 PK 成员——
+        // PK 列不可经 update 改写（镜像 rails apply_update 摘列同一裁定；update 面只剩
+        // 数值/判定/状态/溯源等非 PK 列）
         var store = new InMemoryRequirementStore();
         store.Save(Req());
         var service = new TechnicalRequirementService(store);
 
         var t = service.Update("OBJ", "PARAM", "STD", new UpdateTechnicalRequirementRequest
         {
+            Conditions = "标准养护 28d",
             Brand = "HRB400",
             Model = "M-1",
             Grade = "G-1",
             Spec = "S-1",
+            Sieve = "4.75-9.5",
+            MinValue = 30,
         });
 
-        Assert.Equal("HRB400", t.Brand);
-        Assert.Equal("M-1", t.Model);
-        Assert.Equal("G-1", t.Grade);
-        Assert.Equal("S-1", t.Spec);
+        Assert.Equal(30, t.MinValue); // 非 PK 列照常 patch
+        Assert.Equal("", t.Conditions); // PK 成员不可改，保持 '' 哨兵
+        Assert.Equal("", t.Brand);
+        Assert.Equal("", t.Model);
+        Assert.Equal("", t.Grade);
+        Assert.Equal("", t.Spec);
+        Assert.Equal("", t.Sieve);
     }
 
     [Fact]
