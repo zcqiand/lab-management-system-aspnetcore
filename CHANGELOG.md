@@ -5,6 +5,16 @@
 
 ## [Unreleased]
 
+- fix(deploy): **CORS 收尾批勘误——deploy 脚本两处实改 lab-angular origin（2026-12-07 追加）**
+  ——前条 chore(cors)「deploy 脚本 bootstrap printf 初值/append_if_missing 缺省值已含本域」
+  与实况不符：实查 master 脚本，bootstrap printf 初值与 origin 级 reconcile loop 清单均无
+  `https://lab-angular.xiangru.uk`（当时仅 .env.production 落值；本仓无 CORS append_if_missing
+  件）。tag deploy 后 prod OPTIONS 实测 204 无 ACAO 回显实锤——已知 origin（lab-react）
+  对照回显正常，定性=白名单缺项非机制坏。本批实改：bootstrap printf 初值 + reconcile loop
+  清单补本 origin；CORS 生效随本仓 tag deploy（reconcile 对存量 env-file 补 origin + 容器重启）。
+  **坑指纹：CHANGELOG 声称「脚本已含 origin」必须 grep 实查，勿凭叙述定性。**
+  兄弟仓同步清单：lab-rails / lab-springboot（三处同款勘误）、lab-kotlin（两处，无 loop）、
+  lab-go / lab-laravel / lab-fastapi（CORS 同步债①②③，整仓 0 hit，另批）。
 - fix(shared-drift): **共享契约漂移追补批——gen-shared 刷新 marker 413cb67→a13c54d +
   三域 EF/服务面镜像（2026-12-07，gate L0-L5 全绿 exit 0）**。五面：
   ① gen-shared 重生成（LabDbContextSchemaTest 漂移防线驱动：检测参数摘
