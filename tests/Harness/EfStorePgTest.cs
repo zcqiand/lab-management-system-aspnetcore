@@ -21,6 +21,12 @@ public sealed class EfStorePgTest : IDisposable
     private const string Tenant = "PG-T-EFSTORE";
     private const string ObjCode = "OBJ-PG-T";
 
+    // 共享父行播种值（EfMethodRequirementStorePgTest 同值——两处须同步改）
+    internal const string SeedSpecialtyCode = "SP-SMK-001";
+    internal const string SeedSpecialtyOfficialNo = "OFFICIAL-PG-T";
+    internal const string SeedSpecialtyName = "PG 测试专项";
+    internal static readonly DateTime SeedTimestamp = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
     private readonly LabDbContext db = TestDb.CreateContext();
 
     public EfStorePgTest()
@@ -52,22 +58,12 @@ public sealed class EfStorePgTest : IDisposable
     /// 测试数据须先种父行（这正是 memory 分支测不出的约束之一）。</summary>
     private void SeedParents()
     {
-        if (!db.InspectionSpecialties.Any(s => s.Code == "SP-SMK-001"))
-        {
-            db.InspectionSpecialties.Add(new InspectionSpecialty
-            {
-                Code = "SP-SMK-001",
-                OfficialNo = "OFFICIAL-PG-T",
-                Name = "PG 测试专项",
-                SortOrder = 0,
-                CreatedAt = "2026-01-01T00:00:00Z",
-                UpdatedAt = "2026-01-01T00:00:00Z",
-            });
-
-            // 两次 SaveChanges：DTO 实体间无 EF navigation（FK 只在 DB 层），
-            // 单批双插入 EF 拓扑排序不到依赖，objects 会先于 specialties 落库 → 23503。
-            db.SaveChanges();
-        }
+        // SP-SMK-001 是两个 Ef harness 类共享的父行：Any()+Add 是 check-then-insert
+        // TOCTOU——xUnit 集合并行下两类双双通过 Any 后同插必 23505（2026-12-09 实锤，
+        // lab_test 父行常驻假设被重灌打破后必现，且每次倒下的用例不同）。改 race-safe
+        // 原子播种：撞 PK 即已在，两类皆安全。
+        db.Database.ExecuteSql(
+            $"INSERT INTO inspection_specialties (code, official_no, name, is_official, enabled, sort_order, created_at, updated_at) VALUES ({SeedSpecialtyCode}, {SeedSpecialtyOfficialNo}, {SeedSpecialtyName}, TRUE, TRUE, 0, {SeedTimestamp}, {SeedTimestamp}) ON CONFLICT (code) DO NOTHING");
 
         if (!db.InspectionObjects.Any(o => o.Code == ObjCode))
         {

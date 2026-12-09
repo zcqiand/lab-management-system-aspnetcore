@@ -5,6 +5,16 @@
 
 ## [Unreleased]
 
+- fix(tests): **Ef harness 父行播种 race-safe 化（2026-12-09 红名单复跑定性）**——
+  EfStorePgTest / EfMethodRequirementStorePgTest 两类对共享父行 SP-SMK-001 做
+  `Any()+Add` check-then-insert，xUnit 集合并行下 TOCTOU 23505
+  （`inspection_specialties_pkey`）必现：lab_test 父行常驻假设被 2026-12-09
+  lab_test 重灌清掉常驻父行后暴露，且每次倒下的用例不同（首跑
+  SaveModel_upsertSameKeyUpdates、复跑 RequirementSave_threeKeysWithSentinel
+  Variants=指纹）。修=父行改 `INSERT ... ON CONFLICT (code) DO NOTHING` 原子
+  播种（共享播种值收 EfStorePgTest internal 常数，两类同步引用）。修复后整门
+  L0-L5 exit 0。兄弟仓同步清单：无（其余仓无此 harness 形状）。
+
 - fix(deploy): **CORS 收尾批勘误——deploy 脚本两处实改 lab-angular origin（2026-12-07 追加）**
   ——前条 chore(cors)「deploy 脚本 bootstrap printf 初值/append_if_missing 缺省值已含本域」
   与实况不符：实查 master 脚本，bootstrap printf 初值与 origin 级 reconcile loop 清单均无

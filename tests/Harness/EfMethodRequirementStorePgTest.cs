@@ -54,22 +54,13 @@ public sealed class EfMethodRequirementStorePgTest : IDisposable
     /// 无 navigation，单批双插入 EF 拓扑排序不到依赖 → 逐个 SaveChanges，EfStorePgTest 同坑）。</summary>
     private void SeedParents()
     {
+        // SP-SMK-001 共享父行 race-safe 播种（EfStorePgTest 同坑同修，2026-12-09：
+        // Any()+Add TOCTOU 在 xUnit 集合并行下 23505 必现，撞 PK 即已在）。
+        db.Database.ExecuteSql(
+            $"INSERT INTO inspection_specialties (code, official_no, name, is_official, enabled, sort_order, created_at, updated_at) VALUES ({EfStorePgTest.SeedSpecialtyCode}, {EfStorePgTest.SeedSpecialtyOfficialNo}, {EfStorePgTest.SeedSpecialtyName}, TRUE, TRUE, 0, {EfStorePgTest.SeedTimestamp}, {EfStorePgTest.SeedTimestamp}) ON CONFLICT (code) DO NOTHING");
+
         if (!db.InspectionObjects.Any(o => o.Code == ObjCode))
         {
-            var specialtyExists = db.InspectionSpecialties.Any(s => s.Code == "SP-SMK-001");
-            if (!specialtyExists)
-            {
-                db.InspectionSpecialties.Add(new InspectionSpecialty
-                {
-                    Code = "SP-SMK-001",
-                    OfficialNo = "OFFICIAL-PG-T",
-                    Name = "PG 测试专项",
-                    SortOrder = 0,
-                    CreatedAt = "2026-01-01T00:00:00Z",
-                    UpdatedAt = "2026-01-01T00:00:00Z",
-                });
-                db.SaveChanges();
-            }
 
             db.InspectionObjects.Add(new InspectionObject
             {
