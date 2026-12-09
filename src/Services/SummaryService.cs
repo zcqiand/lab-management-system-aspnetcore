@@ -71,12 +71,17 @@ public sealed class SummaryService(IFlowStore store, IDictionaryStore dictionary
         int reviewing = Count(FlowStatus.Review) + Count(FlowStatus.Approval);
 
         // ─── M05.F01.I03 今日试验总数 ───
-        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(8)).ToString("yyyy-MM-dd"); // Asia/Shanghai 近似
+        // 比较基准与渲染同钟（rails/fastapi/springboot 时区窗翻案同族，2026-12-10 1.B⑯ 批顺带核查）：
+        // created_at 存 UTC ISO → 配 UTC 今日；test_start_date 是用户录入的业务日历日 → 配本机今日。
+        // 修前 +8 近似本机日历日配两串——+0800 机器 00:00-08:00 窗内 created_at 桶必漏计
+        // （窗内红例 GetDashboardStats_todayTestCount_createdAtUtcWindow 实锤）。
+        var todayUtc = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var todayLocal = DateTime.Now.ToString("yyyy-MM-dd");
         int todayTestCount = receipts.Count(r =>
         {
             var c = r.CreatedAt ?? "";
             var t = r.TestStartDate ?? "";
-            return c.StartsWith(today) || t == today;
+            return c.StartsWith(todayUtc) || t == todayLocal;
         });
 
         // ─── M05.F01.I03 按材料类型合格率 ───

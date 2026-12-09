@@ -194,6 +194,25 @@ public class SummaryServiceTest
         Assert.Equal(0, stats.QualifiedRateByMaterial.Sand.Total);
     }
 
+    /// <summary>
+    /// created_at 桶窗口敏感例（1.B⑯ 批顺带核查，rails/fastapi/springboot 同族翻案）：
+    /// created_at 存 UTC ISO，「今日」比较基准必须与存储同钟（UTC）；修前 +8 近似本机日历日，
+    /// +0800 机器 00:00-08:00 窗内新单 created_at（UTC 今天=本机昨天）≠本机今日必漏计。
+    /// fixture 用 UTC 当下真串——全窗口确定性命中（窗内红、窗外绿，rails 先例）。
+    /// </summary>
+    [Fact]
+    [Trait("Fn", "M05.F01.I03")]
+    public void GetDashboardStats_todayTestCount_createdAtUtcWindow()
+    {
+        var r = Receipt("R1", "CAT-A", "2026-01-10", FlowStatus.Data_entry, code: "C-2");
+        r.CreatedAt = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+        var service = new SummaryService(Store(r), DictStore());
+
+        var stats = service.GetDashboardStats(Tenant);
+
+        Assert.Equal(1, stats.TodayTestCount);
+    }
+
     [Fact]
     [Trait("Fn", "M05.F01.I04")]
     public void GetDashboardStats_funnel_sixStages()

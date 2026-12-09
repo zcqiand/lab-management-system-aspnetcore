@@ -128,6 +128,88 @@ public class AuthServiceTest
             () => _service.Refresh(new RefreshTokenRequest { RefreshToken = "garbage" }));
     }
 
+    // === 1.B⑯② refresh 租户保留链（nextjs 6517279 / rails c2e263b / fastapi 03aad82 / springboot 060d87a 镜像）===
+
+    private static readonly LabJwtSigner TestSigner = new(Secret, "lab-test", 3600, 604800);
+
+    /// <summary>
+    /// 手搓过期 HS256 access token（signer.Issue 恒 now 签发，无法造过期样本）——
+    /// 验证 Verify(ignoreExpiration: true) 面 + refresh 头链消费过期头。
+    /// </summary>
+    private static string ExpiredAccessToken(string tenantId)
+    {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        string Base64Url(byte[] data) => Convert.ToBase64String(data)
+            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        string header = Base64Url(System.Text.Encoding.UTF8.GetBytes("{\"alg\":\"HS256\",\"typ\":\"JWT\"}"));
+        string payload = Base64Url(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(
+            new SortedDictionary<string, object>
+            {
+                ["exp"] = now - 7200,
+                ["iat"] = now - 10800,
+                ["iss"] = "lab-test",
+                ["sub"] = "USER-A",
+                ["tenant_id"] = tenantId,
+                ["typ"] = "access",
+            })));
+        string signingInput = header + "." + payload;
+        using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(Secret));
+        return signingInput + "." + Base64Url(hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(signingInput)));
+    }
+
+    [Fact]
+    [Trait("Fn", "M01.F05.I04")]
+    public void Signer_issueRefreshTenantOverloadAndVerifyIgnoreExpiration()
+    {
+        // 3 参 issueRefresh 嵌 tenant_id claim；2 参旧签名不嵌（存量兼容）
+        var withTenant = TestSigner.IssueRefresh("USER-A", "dev-refresh-token", "TENANT-001");
+        Assert.Equal("TENANT-001", TestSigner.Verify(withTenant)["tenant_id"]!.ToString());
+        var bare = TestSigner.IssueRefresh("USER-A", "dev-refresh-token");
+        Assert.False(TestSigner.Verify(bare).ContainsKey("tenant_id"));
+
+        // 过期 token：单参 Verify 抛；二参 ignoreExpiration=true 返回 claims
+        var expired = ExpiredAccessToken("acme");
+        Assert.Throws<ArgumentException>(() => TestSigner.Verify(expired));
+        var claims = TestSigner.Verify(expired, true);
+        Assert.Equal("acme", claims["tenant_id"]!.ToString());
+    }
+
+    [Fact]
+    [Trait("Fn", "M01.F05.I04")]
+    public void Refresh_loginRtEmbedsSelectedTenant()
+    {
+        var login = _service.Login(new LoginRequest { Username = "alice", Password = "dev123456" });
+        // 登录选定租户（Noop availableTenants[0]）必须嵌进 RT claim——修前 claim 恒缺
+        Assert.Equal(
+            "TENANT-001",
+            TestSigner.Verify(login.RefreshToken)["tenant_id"]!.ToString());
+    }
+
+    [Fact]
+    [Trait("Fn", "M01.F05.I04")]
+    public void Refresh_prefersAuthorizationHeaderClaim()
+    {
+        // RT claim TENANT-999（不在 refresh 快照 ["acme"]）+ 过期 Authorization 头 claim acme
+        // → 头链胜（ignoreExpiration 验签）；新 access/RT 双双落 acme。
+        var rt = TestSigner.IssueRefresh("USER-A", "dev-refresh-token", "TENANT-999");
+        var res = _service.Refresh(
+            new RefreshTokenRequest { RefreshToken = rt },
+            "Bearer " + ExpiredAccessToken("acme"));
+        Assert.Equal("acme", TestSigner.Verify(res.Token)["tenant_id"]!.ToString());
+        Assert.Equal("acme", TestSigner.Verify(res.RefreshToken)["tenant_id"]!.ToString());
+    }
+
+    [Fact]
+    [Trait("Fn", "M01.F05.I04")]
+    public void Refresh_ghostClaimFallsBackToSnapshotFirst()
+    {
+        // RT claim ghost（∉ refresh 快照）弃用 → 落快照首租户 acme（Noop memberships UUID-001 → TenantKey acme）
+        var rt = TestSigner.IssueRefresh("USER-A", "dev-refresh-token", "TENANT-999");
+        var res = _service.Refresh(new RefreshTokenRequest { RefreshToken = rt }, null);
+        Assert.Equal("acme", TestSigner.Verify(res.Token)["tenant_id"]!.ToString());
+        Assert.Equal("acme", TestSigner.Verify(res.RefreshToken)["tenant_id"]!.ToString());
+    }
+
     // === M00.F01.I01 当前会话 ===
 
     [Fact]

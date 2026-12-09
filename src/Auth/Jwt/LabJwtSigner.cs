@@ -73,7 +73,14 @@ public sealed class LabJwtSigner
         return Sign(claims);
     }
 
-    public string IssueRefresh(string userId, string saasRefreshToken)
+    public string IssueRefresh(string userId, string saasRefreshToken) =>
+        IssueRefresh(userId, saasRefreshToken, null);
+
+    /// <summary>
+    /// 1.B⑯② refresh 租户保留链：三参重载把已选租户嵌进 RT tenant_id claim
+    /// （login/callback/switch/refresh 全路径经 Session() 到这里）；两参旧签名委托 null（存量兼容）。
+    /// </summary>
+    public string IssueRefresh(string userId, string saasRefreshToken, string? tenantId)
     {
         if (string.IsNullOrEmpty(saasRefreshToken))
         {
@@ -89,10 +96,20 @@ public sealed class LabJwtSigner
             ["typ"] = TypRefresh,
             ["iss"] = _issuer,
         };
+        if (!string.IsNullOrEmpty(tenantId))
+        {
+            claims["tenant_id"] = tenantId;
+        }
         return Sign(claims);
     }
 
-    public Dictionary<string, object> Verify(string token)
+    public Dictionary<string, object> Verify(string token) => Verify(token, false);
+
+    /// <summary>
+    /// 1.B⑯② ignoreExpiration 面：refresh 头链消费「可能已过期」的 access token 里的
+    /// tenant_id claim（签名仍验、iss 仍验，仅 exp 跳过）。
+    /// </summary>
+    public Dictionary<string, object> Verify(string token, bool ignoreExpiration)
     {
         if (string.IsNullOrEmpty(token))
         {
@@ -129,7 +146,8 @@ public sealed class LabJwtSigner
         {
             throw new ArgumentException("bad issuer");
         }
-        if (map.TryGetValue("exp", out var expRaw)
+        if (!ignoreExpiration
+            && map.TryGetValue("exp", out var expRaw)
             && long.TryParse(expRaw?.ToString(), out var expSec)
             && expSec < DateTimeOffset.UtcNow.ToUnixTimeSeconds())
         {

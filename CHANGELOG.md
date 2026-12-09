@@ -5,6 +5,26 @@
 
 ## [Unreleased]
 
+- fix(auth+summary): **1.B⑯ 三缺陷批② refresh 租户保留链（2026-12-10，六仓回放第四仓，nextjs 6517279 / rails c2e263b / fastapi 03aad82 / springboot 060d87a 镜像）+ todayTestCount created_at 桶时区窗翻案**——
+  修前 RT 不嵌 tenant_id（`LabJwtSigner.IssueRefresh` 两参，claim 恒缺）+ refresh 只读 RT claim：
+  每次刷新静默重置回快照首租户（switch-tenant 已选租户被冲掉）。修复四面：
+  ①`LabJwtSigner` `IssueRefresh` 三参重载（tenantId 嵌 RT claim，两参旧签名委托 null 存量兼容）与
+  ②`Verify` 二参重载 `ignoreExpiration`（exp 检查包裹跳过，签名/iss 仍验）；
+  ③`AuthService` `Session()` 发 RT 即嵌已选租户（login/callback/switch/refresh 全路径）+
+  `Refresh(RefreshTokenRequest, string? authzHeader)` 二参重载 + `RetainedTenant`
+  （链①头链 access claim ignoreExpiration 验签，陈旧/异签/伪造静默跳过 → 链②RT claim）+
+  `RefreshCurrent`（链③保留租户 ∈ 本链 membership 快照才生效，∉ 弃用落快照首租户；空快照 claim 仍生效）；
+  ④controller `Request.Headers["Authorization"]` 透传。**本仓无 springboot 的 BearerTokenResolver
+  特有件**——JwtBearer 中间件对匿名端点不吃头（无效/过期 Bearer 头仅置 User 未认证，请求直达
+  permitAll refresh 路由），头链由 service 自行 ignoreExpiration 验签。
+  ⑤`SummaryService` todayTestCount 比较基准与渲染同钟：created_at 存 UTC ISO 配 UTC 今日、
+  test_start_date 业务日历日配本机今日（修前 `+8 近似`本机日历日配两串——+0800 机器
+  00:00-08:00 窗内 created_at 桶必漏计；窗内红例 `GetDashboardStats_todayTestCount_createdAtUtcWindow`
+  Assert.Equal Failure 实锤在案）。TDD：AuthServiceTest 四新例（signer 合并例 + login RT 嵌租户 +
+  头链胜 + ghost claim 落快照首）编译红目击（CS1501 三面孔，gate --only L3 取证）→ 29/29 绿；
+  SummaryServiceTest 窗内红 1F（auth 修复后 summary 修复前时点目击）→ 整门 L0-L5 exit 0。
+  **兄弟仓同步清单**：laravel / go 两仓同缺陷回放（本批后续）；prod tag 部署随批尾。
+
 - fix(tests): **Ef harness 父行播种 race-safe 化（2026-12-09 红名单复跑定性）**——
   EfStorePgTest / EfMethodRequirementStorePgTest 两类对共享父行 SP-SMK-001 做
   `Any()+Add` check-then-insert，xUnit 集合并行下 TOCTOU 23505

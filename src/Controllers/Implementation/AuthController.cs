@@ -43,8 +43,11 @@ public sealed class AuthController(AuthService service) : AuthControllerBase
         Task.FromResult(_service.Permissions());
 
     // @entry M01.F05.I04 — 刷新 token：以 refresh token 换发新会话（book anchor xr-know-016）
+    // 1.B⑯②：Authorization 头透传（保留链①头链 access claim；缺省 null 纯 RT 链）。
+    // JwtBearer 中间件对匿名端点不吃头（无效头仅置 User 未认证，请求直达 permitAll），
+    // 故无 springboot 的 BearerTokenResolver 特有件。
     public override Task<LoginResponse> Refresh([FromBody] RefreshTokenRequest body) =>
-        Task.FromResult(_service.Refresh(body));
+        Task.FromResult(_service.Refresh(body, Request.Headers["Authorization"].ToString()));
 
     // @entry M01.F05.I02 — SSO 跳转：授权端点，透传 state/redirect_uri（book anchor xr-know-016）
     /** M01.F05.I02 — RFC 6749 §4.1.1：透传前端 state/redirect_uri，写签名 state cookie。 */

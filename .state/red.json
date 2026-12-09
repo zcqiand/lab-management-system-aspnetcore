@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "project": "lab-management-system-aspnetcore",
-  "evidence_at": "2026-12-07T21:02:14+0800",
+  "evidence_at": "2026-12-09T23:52:12+0800",
   "levels": {
-    "L4": 1
+    "L3": 1
   },
   "note": "ADR-0044 红灯证据：red 期测试门失败自动落盘，供 phase.py --to green 核验"
 }

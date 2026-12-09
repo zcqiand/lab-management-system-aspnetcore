@@ -171,7 +171,17 @@ public sealed class AuthService
 
     // === M01.F05.I04 刷新 token ===
 
-    public LoginResponse Refresh(RefreshTokenRequest body)
+    public LoginResponse Refresh(RefreshTokenRequest body) => Refresh(body, null);
+
+    /// <summary>
+    /// 1.B⑯② refresh 租户保留链（nextjs 6517279 / rails / fastapi / springboot 镜像）：
+    /// authzHeader = Authorization 头（controller 透传）。保留链四步：
+    /// ①头链 access claim（ignoreExpiration 验签，陈旧/异签/伪造静默跳过）
+    /// ②RT tenant_id claim ③保留租户 ∈ 本链 membership 快照才生效（∉ 弃用）
+    /// ④落快照首租户（空快照 claim 仍生效）。修前只读 RT claim 且 RT 不嵌租户
+    /// ——每次刷新静默重置回快照首租户。
+    /// </summary>
+    public LoginResponse Refresh(RefreshTokenRequest body, string? authzHeader)
     {
         if (body?.RefreshToken is null)
         {
@@ -190,7 +200,6 @@ public sealed class AuthService
         {
             throw new AuthenticationException("invalid refresh_token: not a refresh token");
         }
-        var tenantId = claims.GetValueOrDefault("tenant_id")?.ToString();
         var saasRefresh = claims.GetValueOrDefault("saas_refresh_token")?.ToString();
         if (string.IsNullOrEmpty(saasRefresh))
         {
@@ -211,8 +220,49 @@ public sealed class AuthService
         CacheMenus(labUser.Id, t.AccessToken);
         // 2026-09-15 租户显示名：同 SsoCallback，瞬时持 token 拉平台租户列表注入真名
         var tenantNameById = FetchTenantNames(labUser.Id, t.AccessToken);
-        _membershipCache.Put(labUser.Id, TenantsFrom(memberships, tenantNameById));
-        return Session(labUser, tenantId, TenantsFrom(memberships, tenantNameById), t.RefreshToken);
+        var tenants = TenantsFrom(memberships, tenantNameById);
+        _membershipCache.Put(labUser.Id, tenants);
+        var retained = RetainedTenant(claims, authzHeader);
+        return Session(labUser, RefreshCurrent(retained, tenants), tenants, t.RefreshToken);
+    }
+
+    /// <summary>
+    /// 保留租户两链取值：①Authorization 头 access token 的 tenant_id claim
+    /// （ignoreExpiration 验签——头可能已过期但 claim 仍可信；验签失败=异签/伪造，静默跳过）
+    /// ②RT tenant_id claim。
+    /// </summary>
+    private string? RetainedTenant(Dictionary<string, object> rtClaims, string? authzHeader)
+    {
+        if (!string.IsNullOrEmpty(authzHeader) && authzHeader.StartsWith("Bearer ", StringComparison.Ordinal))
+        {
+            try
+            {
+                var tid = _jwt.Verify(authzHeader["Bearer ".Length..].Trim(), true)
+                    .GetValueOrDefault("tenant_id")?.ToString();
+                if (!string.IsNullOrEmpty(tid)) return tid;
+            }
+            catch (ArgumentException)
+            {
+                // 陈旧签名密钥/伪造头：静默跳过，落 RT claim 链
+            }
+        }
+        return rtClaims.GetValueOrDefault("tenant_id")?.ToString();
+    }
+
+    /// <summary>保留租户 ∈ 快照才生效（∉ 弃用）；无保留时落快照首租户（空快照原样）。</summary>
+    private static string? RefreshCurrent(string? retained, List<MyTenant> tenants)
+    {
+        if (!string.IsNullOrEmpty(retained)
+            && tenants.Count > 0
+            && tenants.All(t => t.TenantId != retained))
+        {
+            return tenants[0].TenantId;
+        }
+        if (string.IsNullOrEmpty(retained) && tenants.Count > 0)
+        {
+            return tenants[0].TenantId;
+        }
+        return retained;
     }
 
     public void Logout()
@@ -411,9 +461,10 @@ public sealed class AuthService
     private LoginResponse Session(CurrentUser user, string? tenantId, List<MyTenant>? tenants, string? saasRefreshToken)
     {
         var accessToken = _jwt.Issue(user.Id, tenantId);
+        // 1.B⑯②：新 RT 嵌已选租户（switch-tenant 后刷新不再被快照首租户冲掉）
         var refreshToken = saasRefreshToken == null
-            ? _jwt.IssueRefresh(user.Id, "dev-placeholder")
-            : _jwt.IssueRefresh(user.Id, saasRefreshToken);
+            ? _jwt.IssueRefresh(user.Id, "dev-placeholder", tenantId)
+            : _jwt.IssueRefresh(user.Id, saasRefreshToken, tenantId);
         var useTenants = tenants ?? _directory.TenantsOf(user.Username).ToList();
         return new LoginResponse
         {
