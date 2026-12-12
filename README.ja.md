@@ -1,6 +1,6 @@
 # 建築エンジニアリング実験室管理システム · ASP.NET Core バックエンド
 
-[简体中文](README.md) | [繁體中文](README.zh-TW.md) | [English](README.en.md) | 日本語
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | 日本語
 
 建築エンジニアリング実験室管理システムの C# バックエンドです。NSwag codegen による abstract Controllers + 手書き partial 実装（lab マルチスタックファミリーの一員）。
 

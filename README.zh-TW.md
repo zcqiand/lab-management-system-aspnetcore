@@ -1,6 +1,6 @@
 # 建築工程實驗室管理系統 · ASP.NET Core 後端
 
-[简体中文](README.md) | 繁體中文 | [English](README.en.md) | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文 | [日本語](README.ja.md)
 
 建築工程實驗室管理系統的 C# 後端 —— NSwag codegen abstract Controllers + 手寫 partial 實現（屬於 lab 多棧家族）。
 
