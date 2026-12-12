@@ -32,33 +32,60 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class InspectionReportName
     {
 
+        /// <summary>
+        /// 报告名称 code（主键）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Code { get; set; }
 
+        /// <summary>
+        /// 报告名称简称
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Name { get; set; }
 
+        /// <summary>
+        /// 报告全称
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("fullName")]
         public string FullName { get; set; }
 
+        /// <summary>
+        /// 报告模板路径
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("templatePath")]
         public string TemplatePath { get; set; }
 
+        /// <summary>
+        /// 汇总表用名称
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("summaryName")]
         public string SummaryName { get; set; }
 
+        /// <summary>
+        /// 描述
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("description")]
         public string Description { get; set; }
 
+        /// <summary>
+        /// 排序号
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sortOrder")]
         public int SortOrder { get; set; }
 
+        /// <summary>
+        /// 创建时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CreatedAt { get; set; }
 
+        /// <summary>
+        /// 更新时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("updatedAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string UpdatedAt { get; set; }
@@ -73,4 +100,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 规格码表（M04 四码表之一）
+    /// </summary>
 }

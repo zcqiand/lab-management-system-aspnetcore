@@ -48,4 +48,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         EqLower = 4,
 
     }
+
+    /// <summary>
+    /// 判定模式
+    /// </summary>
 }

@@ -39,4 +39,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         RESTRICTED = 1,
 
     }
+
+    /// <summary>
+    /// 接样单检测结果
+    /// </summary>
 }

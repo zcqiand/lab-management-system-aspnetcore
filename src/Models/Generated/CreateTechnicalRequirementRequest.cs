@@ -52,10 +52,10 @@ namespace Lab.AspNetCore.Controllers.Generated
         public RequirementValueType? ValueType { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("minValue")]
-        public int? MinValue { get; set; }
+        public decimal? MinValue { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("maxValue")]
-        public int? MaxValue { get; set; }
+        public decimal? MaxValue { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("targetValue")]
         public string TargetValue { get; set; }
@@ -118,4 +118,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 创建检测记录请求（字段语义同 TestRecord 实体）
+    /// </summary>
 }

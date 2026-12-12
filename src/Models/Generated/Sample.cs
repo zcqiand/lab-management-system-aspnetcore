@@ -32,72 +32,135 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class Sample
     {
 
+        /// <summary>
+        /// 样品 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Id { get; set; }
 
+        /// <summary>
+        /// 租户 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tenantId")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string TenantId { get; set; }
 
+        /// <summary>
+        /// 所属接样单 ID（逻辑 FK → sample_receipts）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("receiptId")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ReceiptId { get; set; }
 
+        /// <summary>
+        /// 样品编号（业务唯一标识，如 YP-2026-0001）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sampleCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string SampleCode { get; set; }
 
+        /// <summary>
+        /// 样品名称
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sampleName")]
         public string SampleName { get; set; }
 
+        /// <summary>
+        /// 型号（逻辑引用 M04 检测字典型号码表，不强制）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("model")]
         public string Model { get; set; }
 
+        /// <summary>
+        /// 规格（逻辑引用 M04 规格码表）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("specification")]
         public string Specification { get; set; }
 
+        /// <summary>
+        /// 等级（逻辑引用 M04 等级码表）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("grade")]
         public string Grade { get; set; }
 
+        /// <summary>
+        /// 品牌（逻辑引用 M04 品牌码表）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("brand")]
         public string Brand { get; set; }
 
+        /// <summary>
+        /// 生产单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("manufacturer")]
         public string Manufacturer { get; set; }
 
+        /// <summary>
+        /// 结构部位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("structuralPart")]
         public string StructuralPart { get; set; }
 
+        /// <summary>
+        /// 代表数量（该样品代表的工程量，如 250 m³）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("representQuantity")]
         public string RepresentQuantity { get; set; }
 
+        /// <summary>
+        /// 样品数量
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sampleQuantity")]
         public string SampleQuantity { get; set; }
 
+        /// <summary>
+        /// 批号
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("batchNumber")]
         public string BatchNumber { get; set; }
 
+        /// <summary>
+        /// 供应单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("supplyUnit")]
         public string SupplyUnit { get; set; }
 
+        /// <summary>
+        /// 进场日期
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("arrivalDate")]
         public string ArrivalDate { get; set; }
 
+        /// <summary>
+        /// 取样日期
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("samplingDate")]
         public string SamplingDate { get; set; }
 
+        /// <summary>
+        /// 扩展属性（jsonb；报告名称级界面 ReportNameInterface 采集面落此）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ext")]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.IDictionary<string, string> Ext { get; set; } = new System.Collections.Generic.Dictionary<string, string>();
 
+        /// <summary>
+        /// 备注
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("remark")]
         public string Remark { get; set; }
 
+        /// <summary>
+        /// 创建时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CreatedAt { get; set; }
 
+        /// <summary>
+        /// 更新时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("updatedAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string UpdatedAt { get; set; }
@@ -112,4 +175,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 接样单（M03 流程主实体，试验流程 8 阶段状态机 + 报告字段并入）
+    /// </summary>
 }

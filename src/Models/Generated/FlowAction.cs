@@ -42,4 +42,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         Withdraw = 2,
 
     }
+
+    /// <summary>
+    /// 流程批量动作请求（提交/退回/撤回，对 ids 逐单生效）
+    /// </summary>
 }

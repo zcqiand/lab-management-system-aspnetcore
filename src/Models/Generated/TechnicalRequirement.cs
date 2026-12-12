@@ -32,90 +32,165 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class TechnicalRequirement
     {
 
+        /// <summary>
+        /// 检测对象 code（复合主键之一）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionObjectCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionObjectCode { get; set; }
 
+        /// <summary>
+        /// 检测参数 code（复合主键之一）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionParameterCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionParameterCode { get; set; }
 
+        /// <summary>
+        /// 判定依据标准 code（复合主键之一）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("judgmentStandardCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string JudgmentStandardCode { get; set; }
 
+        /// <summary>
+        /// 适用条件（条件表达式，命中才适用本要求）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("conditions")]
         public string Conditions { get; set; }
 
+        /// <summary>
+        /// 值类型
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("valueType")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<RequirementValueType>))]
         public RequirementValueType ValueType { get; set; }
 
+        /// <summary>
+        /// 限值下界（numeric/range 用；小数精度见 DB 列定义）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("minValue")]
-        public int? MinValue { get; set; }
+        public decimal? MinValue { get; set; }
 
+        /// <summary>
+        /// 限值上界（numeric/range 用）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("maxValue")]
-        public int? MaxValue { get; set; }
+        public decimal? MaxValue { get; set; }
 
+        /// <summary>
+        /// 目标值（string 型要求的目标文案）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("targetValue")]
         public string TargetValue { get; set; }
 
+        /// <summary>
+        /// 求值表达式（formula 型）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("expression")]
         public string Expression { get; set; }
 
+        /// <summary>
+        /// 计量单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("unit")]
         public string Unit { get; set; }
 
+        /// <summary>
+        /// 判定比较符
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("comparison")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<RequirementComparison>))]
         public RequirementComparison Comparison { get; set; }
 
+        /// <summary>
+        /// 判定模式
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("judgmentMode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<RequirementJudgmentMode>))]
         public RequirementJudgmentMode JudgmentMode { get; set; }
 
+        /// <summary>
+        /// 核验状态
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("verificationStatus")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<RequirementVerificationStatus>))]
         public RequirementVerificationStatus VerificationStatus { get; set; }
 
+        /// <summary>
+        /// 标准原文条款号（溯源）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("clause")]
         public string Clause { get; set; }
 
+        /// <summary>
+        /// 标准原文出处页码（溯源）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sourcePage")]
         public int? SourcePage { get; set; }
 
+        /// <summary>
+        /// 来源语料哈希（导入版本比对）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sourceHash")]
         public string SourceHash { get; set; }
 
+        /// <summary>
+        /// 适用品牌（逻辑引用 M04 品牌码表；空=不限）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("brand")]
         public string Brand { get; set; }
 
+        /// <summary>
+        /// 适用型号（逻辑引用 M04 型号码表；空=不限）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("model")]
         public string Model { get; set; }
 
+        /// <summary>
+        /// 适用等级（逻辑引用 M04 等级码表；空=不限）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("grade")]
         public string Grade { get; set; }
 
+        /// <summary>
+        /// 适用规格（逻辑引用 M04 规格码表；空=不限）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("spec")]
         public string Spec { get; set; }
 
+        /// <summary>
+        /// 筛孔/筛径等附加维度（如砂筛析）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sieve")]
         public string Sieve { get; set; }
 
+        /// <summary>
+        /// 备注
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("remark")]
         public string Remark { get; set; }
 
+        /// <summary>
+        /// 排序号
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sortOrder")]
         public int SortOrder { get; set; }
 
+        /// <summary>
+        /// 创建时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CreatedAt { get; set; }
 
+        /// <summary>
+        /// 更新时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("updatedAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string UpdatedAt { get; set; }
@@ -130,4 +205,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 检测记录（样品 × 检测参数一条实测记录，动态表单采集原值落 ext）
+    /// </summary>
 }

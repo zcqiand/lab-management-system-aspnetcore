@@ -64,4 +64,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 四码表通用更新请求（仅传字段更新；code 主键不可改）
+    /// </summary>
 }

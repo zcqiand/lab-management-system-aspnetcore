@@ -48,4 +48,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         Manual = 4,
 
     }
+
+    /// <summary>
+    /// 技术要求核验状态
+    /// </summary>
 }

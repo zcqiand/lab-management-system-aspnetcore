@@ -32,19 +32,31 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class ReportNameStandardLink
     {
 
+        /// <summary>
+        /// 报告名称 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportNameCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ReportNameCode { get; set; }
 
+        /// <summary>
+        /// 检测标准 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionStandardCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionStandardCode { get; set; }
 
+        /// <summary>
+        /// 标准角色
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("role")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<InspectionStandardRole>))]
         public InspectionStandardRole Role { get; set; }
 
+        /// <summary>
+        /// 备注
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("remark")]
         public string Remark { get; set; }
 
@@ -58,4 +70,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 判定比较符
+    /// </summary>
 }

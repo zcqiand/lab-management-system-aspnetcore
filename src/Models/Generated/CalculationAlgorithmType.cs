@@ -54,4 +54,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         Auto_calc_ratio = 6,
 
     }
+
+    /// <summary>
+    /// 检测对象 × 检测参数的计算方法（复合主键 inspectionObjectCode + inspectionParameterCode）
+    /// </summary>
 }

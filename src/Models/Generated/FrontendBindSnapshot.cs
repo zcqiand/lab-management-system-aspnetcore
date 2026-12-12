@@ -57,4 +57,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 品牌码表（M04 四码表之一）
+    /// </summary>
 }

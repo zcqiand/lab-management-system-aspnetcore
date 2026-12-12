@@ -32,14 +32,23 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class ObjectReportNameLink
     {
 
+        /// <summary>
+        /// 检测项目 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionObjectCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionObjectCode { get; set; }
 
+        /// <summary>
+        /// 报告名称 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportNameCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ReportNameCode { get; set; }
 
+        /// <summary>
+        /// 备注
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("remark")]
         public string Remark { get; set; }
 
@@ -53,4 +62,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 项目↔标准关联行（role 区分检测/判定依据）
+    /// </summary>
 }

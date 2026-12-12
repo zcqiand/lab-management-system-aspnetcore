@@ -39,4 +39,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         Manual = 1,
 
     }
+
+    /// <summary>
+    /// 技术要求值类型
+    /// </summary>
 }

@@ -42,4 +42,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         Original = 2,
 
     }
+
+    /// <summary>
+    /// 样品（挂在接样单下，数据录入与检测记录的载体）
+    /// </summary>
 }

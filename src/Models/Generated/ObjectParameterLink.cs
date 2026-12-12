@@ -32,22 +32,37 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class ObjectParameterLink
     {
 
+        /// <summary>
+        /// 检测项目 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionObjectCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionObjectCode { get; set; }
 
+        /// <summary>
+        /// 检测参数 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionParameterCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionParameterCode { get; set; }
 
+        /// <summary>
+        /// 资质能力等级
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("qualificationLevel")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<QualificationLevel>))]
         public QualificationLevel QualificationLevel { get; set; }
 
+        /// <summary>
+        /// 标准原文出处页码
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sourcePage")]
         public int? SourcePage { get; set; }
 
+        /// <summary>
+        /// 备注
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("remark")]
         public string Remark { get; set; }
 
@@ -61,4 +76,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 项目↔报告名称关联行
+    /// </summary>
 }

@@ -54,4 +54,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 更新合同请求（仅传字段更新，未传字段保持不变）
+    /// </summary>
 }

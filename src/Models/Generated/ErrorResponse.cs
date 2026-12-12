@@ -53,4 +53,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 流程动作
+    /// </summary>
 }

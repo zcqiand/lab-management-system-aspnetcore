@@ -72,4 +72,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 四码表通用创建请求（brand/model/spec/grade 四表同构复用）
+    /// </summary>
 }

@@ -32,16 +32,28 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class FlowActionResult
     {
 
+        /// <summary>
+        /// 接样单 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Id { get; set; }
 
+        /// <summary>
+        /// 本单动作是否成功
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ok")]
         public bool Ok { get; set; }
 
+        /// <summary>
+        /// 失败原因（ok=false 时给出）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("message")]
         public string Message { get; set; }
 
+        /// <summary>
+        /// 动作后的流程状态
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("flowStatus")]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<FlowStatus>))]
         public FlowStatus? FlowStatus { get; set; }
@@ -56,4 +68,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 流程历史条目（flow_history jsonb 数组元素，append-only）
+    /// </summary>
 }

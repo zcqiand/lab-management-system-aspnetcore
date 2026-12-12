@@ -32,10 +32,16 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class StandardParameterLink
     {
 
+        /// <summary>
+        /// 检测标准 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionStandardCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionStandardCode { get; set; }
 
+        /// <summary>
+        /// 检测参数 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionParameterCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionParameterCode { get; set; }

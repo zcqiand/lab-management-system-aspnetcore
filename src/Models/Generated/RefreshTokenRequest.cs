@@ -46,4 +46,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 报告名称级样品扩展属性界面（schema 驱动动态表单，采集数据落 samples.ext）
+    /// </summary>
 }

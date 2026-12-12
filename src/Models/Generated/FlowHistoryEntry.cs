@@ -32,29 +32,47 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class FlowHistoryEntry
     {
 
+        /// <summary>
+        /// 动作类型
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("action")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<FlowAction>))]
         public FlowAction Action { get; set; }
 
+        /// <summary>
+        /// 动作前阶段
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("from")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<FlowStatus>))]
         public FlowStatus From { get; set; }
 
+        /// <summary>
+        /// 动作后阶段
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("to")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<FlowStatus>))]
         public FlowStatus To { get; set; }
 
+        /// <summary>
+        /// 操作人
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("operator")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Operator { get; set; }
 
+        /// <summary>
+        /// 动作时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("at")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string At { get; set; }
 
+        /// <summary>
+        /// 退回/撤回原因
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reason")]
         public string Reason { get; set; }
 
@@ -68,4 +86,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 试验流程 8 阶段状态
+    /// </summary>
 }

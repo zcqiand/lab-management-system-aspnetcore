@@ -39,4 +39,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         Custom = 1,
 
     }
+
+    /// <summary>
+    /// 报告名称（检测报告模板的字典条目，接样单 categoryCode 引用）
+    /// </summary>
 }

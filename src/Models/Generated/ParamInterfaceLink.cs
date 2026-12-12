@@ -32,14 +32,23 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class ParamInterfaceLink
     {
 
+        /// <summary>
+        /// 检测参数 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionParameterCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionParameterCode { get; set; }
 
+        /// <summary>
+        /// 参数界面 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("paramInterfaceCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ParamInterfaceCode { get; set; }
 
+        /// <summary>
+        /// 关联报告名称 code（可空）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportNameCode")]
         public string ReportNameCode { get; set; }
 

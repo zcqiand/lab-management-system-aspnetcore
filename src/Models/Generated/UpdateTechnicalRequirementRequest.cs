@@ -40,10 +40,10 @@ namespace Lab.AspNetCore.Controllers.Generated
         public RequirementValueType? ValueType { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("minValue")]
-        public int? MinValue { get; set; }
+        public decimal? MinValue { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("maxValue")]
-        public int? MaxValue { get; set; }
+        public decimal? MaxValue { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("targetValue")]
         public string TargetValue { get; set; }
@@ -106,4 +106,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 更新检测记录请求（仅传字段更新，未传字段保持不变）
+    /// </summary>
 }

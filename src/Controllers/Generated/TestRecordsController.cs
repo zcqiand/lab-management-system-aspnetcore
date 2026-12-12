@@ -59,4 +59,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         public abstract System.Threading.Tasks.Task<TestRecord> SetVerdict([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired] string id, [Microsoft.AspNetCore.Mvc.FromBody] [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired] Body9 body);
 
     }
+
+    /// <summary>
+    /// 任务分配请求（分配/改派检测负责人）
+    /// </summary>
 }

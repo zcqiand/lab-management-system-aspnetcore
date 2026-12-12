@@ -32,42 +32,75 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class InspectionObject
     {
 
+        /// <summary>
+        /// 项目 code（主键）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Code { get; set; }
 
+        /// <summary>
+        /// 所属检测专项 code（逻辑 FK → inspection_specialties）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionSpecialtyCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionSpecialtyCode { get; set; }
 
+        /// <summary>
+        /// 来源项目编号（标准原文条目号）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sourceProjectNo")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string SourceProjectNo { get; set; }
 
+        /// <summary>
+        /// 来源项目名称（标准原文条目名）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sourceProjectName")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string SourceProjectName { get; set; }
 
+        /// <summary>
+        /// 项目名称
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Name { get; set; }
 
+        /// <summary>
+        /// 是否资质可选项目
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("isOptionalForQualification")]
         public bool IsOptionalForQualification { get; set; }
 
+        /// <summary>
+        /// 是否官方项目
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("isOfficial")]
         public bool IsOfficial { get; set; }
 
+        /// <summary>
+        /// 是否启用
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("enabled")]
         public bool Enabled { get; set; }
 
+        /// <summary>
+        /// 排序号
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sortOrder")]
         public int SortOrder { get; set; }
 
+        /// <summary>
+        /// 创建时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CreatedAt { get; set; }
 
+        /// <summary>
+        /// 更新时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("updatedAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string UpdatedAt { get; set; }
@@ -82,4 +115,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 检测参数（最小检测粒度，计算方法/技术要求/检测记录的挂靠点）
+    /// </summary>
 }

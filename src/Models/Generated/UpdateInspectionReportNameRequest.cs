@@ -60,4 +60,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 更新检测专项请求（仅传字段更新；code 主键不可改）
+    /// </summary>
 }

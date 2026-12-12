@@ -32,156 +32,294 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class SampleReceipt
     {
 
+        /// <summary>
+        /// 接样单 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Id { get; set; }
 
+        /// <summary>
+        /// 租户 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tenantId")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string TenantId { get; set; }
 
+        /// <summary>
+        /// 所属合同 ID（逻辑 FK → contracts）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("contractId")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ContractId { get; set; }
 
+        /// <summary>
+        /// 委托编号
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("commissionCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CommissionCode { get; set; }
 
+        /// <summary>
+        /// 委托日期
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("commissionDate")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CommissionDate { get; set; }
 
+        /// <summary>
+        /// 委托登记编号
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("commissionRegisterCode")]
         public string CommissionRegisterCode { get; set; }
 
+        /// <summary>
+        /// 委托登记日期
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("commissionRegisterDate")]
         public string CommissionRegisterDate { get; set; }
 
+        /// <summary>
+        /// 检测类别 code（逻辑引用 M06 报告名称，不强制）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("categoryCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CategoryCode { get; set; }
 
+        /// <summary>
+        /// 工程名称
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("projectName")]
         public string ProjectName { get; set; }
 
+        /// <summary>
+        /// 委托单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("clientUnit")]
         public string ClientUnit { get; set; }
 
+        /// <summary>
+        /// 建设单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("buildingUnit")]
         public string BuildingUnit { get; set; }
 
+        /// <summary>
+        /// 监理单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("supervisorUnit")]
         public string SupervisorUnit { get; set; }
 
+        /// <summary>
+        /// 施工单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("constructionUnit")]
         public string ConstructionUnit { get; set; }
 
+        /// <summary>
+        /// 见证单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("witnessUnit")]
         public string WitnessUnit { get; set; }
 
+        /// <summary>
+        /// 取样地点
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("samplingLocation")]
         public string SamplingLocation { get; set; }
 
+        /// <summary>
+        /// 见证人
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("witness")]
         public string Witness { get; set; }
 
+        /// <summary>
+        /// 见证人电话
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("witnessPhone")]
         public string WitnessPhone { get; set; }
 
+        /// <summary>
+        /// 取样人
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspector")]
         public string Inspector { get; set; }
 
+        /// <summary>
+        /// 取样人电话
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectorPhone")]
         public string InspectorPhone { get; set; }
 
+        /// <summary>
+        /// 接样人
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("receivedBy")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ReceivedBy { get; set; }
 
+        /// <summary>
+        /// 样品来源
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sampleSource")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string SampleSource { get; set; }
 
+        /// <summary>
+        /// 检测类别（业务分类文案）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("testCategory")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string TestCategory { get; set; }
 
+        /// <summary>
+        /// 检测环境
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("testEnvironment")]
         public string TestEnvironment { get; set; }
 
+        /// <summary>
+        /// 主要设备
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("mainEquipment")]
         public string MainEquipment { get; set; }
 
+        /// <summary>
+        /// 检测人员
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("testOperator")]
         public string TestOperator { get; set; }
 
+        /// <summary>
+        /// 检测开始日期
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("testStartDate")]
         public string TestStartDate { get; set; }
 
+        /// <summary>
+        /// 检测结束日期
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("testEndDate")]
         public string TestEndDate { get; set; }
 
+        /// <summary>
+        /// 原始记录编号
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("originalRecordNo")]
         public string OriginalRecordNo { get; set; }
 
+        /// <summary>
+        /// 复验方式
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("retestMode")]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<RetestMode>))]
         public RetestMode? RetestMode { get; set; }
 
+        /// <summary>
+        /// 备注
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("remark")]
         public string Remark { get; set; }
 
+        /// <summary>
+        /// 判定依据标准 code 数组
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("judgmentBasis")]
         public System.Collections.Generic.List<string> JudgmentBasis { get; set; }
 
+        /// <summary>
+        /// 检测依据标准 code 数组
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("testingBasis")]
         public System.Collections.Generic.List<string> TestingBasis { get; set; }
 
+        /// <summary>
+        /// 检测参数 code 数组
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("testParameters")]
         public System.Collections.Generic.List<string> TestParameters { get; set; }
 
+        /// <summary>
+        /// 试验流程状态（8 阶段状态机）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("flowStatus")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<FlowStatus>))]
         public FlowStatus FlowStatus { get; set; }
 
+        /// <summary>
+        /// 流程历史（动作流水，append-only）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("flowHistory")]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.List<FlowHistoryEntry> FlowHistory { get; set; } = new System.Collections.Generic.List<FlowHistoryEntry>();
 
+        /// <summary>
+        /// 最近一次提交人
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("lastSubmittedBy")]
         public string LastSubmittedBy { get; set; }
 
+        /// <summary>
+        /// 检测任务负责人 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("assigneeId")]
         public string AssigneeId { get; set; }
 
+        /// <summary>
+        /// 检测任务负责人姓名
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("assigneeName")]
         public string AssigneeName { get; set; }
 
+        /// <summary>
+        /// 计划检测日期
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("plannedTestDate")]
         public string PlannedTestDate { get; set; }
 
+        /// <summary>
+        /// 报告编号
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportCode")]
         public string ReportCode { get; set; }
 
+        /// <summary>
+        /// 报告日期
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportDate")]
         public string ReportDate { get; set; }
 
+        /// <summary>
+        /// 报告结论
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("conclusion")]
         public string Conclusion { get; set; }
 
+        /// <summary>
+        /// 检测结果（通过/不通过/未评定）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("result")]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<ReceiptResult>))]
         public ReceiptResult? Result { get; set; }
 
+        /// <summary>
+        /// 报告签发时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("issuedAt")]
         public string IssuedAt { get; set; }
 
+        /// <summary>
+        /// 创建时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CreatedAt { get; set; }
 
+        /// <summary>
+        /// 更新时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("updatedAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string UpdatedAt { get; set; }
@@ -196,4 +334,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 专项↔项目关联行
+    /// </summary>
 }

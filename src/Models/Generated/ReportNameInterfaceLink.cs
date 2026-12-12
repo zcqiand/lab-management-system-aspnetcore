@@ -32,10 +32,16 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class ReportNameInterfaceLink
     {
 
+        /// <summary>
+        /// 报告名称 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportNameCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ReportNameCode { get; set; }
 
+        /// <summary>
+        /// 报告名称界面 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportNameInterfaceCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ReportNameInterfaceCode { get; set; }
@@ -50,4 +56,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 报告名称↔参数关联行
+    /// </summary>
 }

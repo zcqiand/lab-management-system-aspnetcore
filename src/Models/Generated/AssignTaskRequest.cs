@@ -32,12 +32,21 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class AssignTaskRequest
     {
 
+        /// <summary>
+        /// 负责人 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("assigneeId")]
         public string AssigneeId { get; set; }
 
+        /// <summary>
+        /// 负责人姓名
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("assigneeName")]
         public string AssigneeName { get; set; }
 
+        /// <summary>
+        /// 计划检测日期
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("plannedTestDate")]
         public string PlannedTestDate { get; set; }
 

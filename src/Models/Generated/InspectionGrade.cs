@@ -32,31 +32,55 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class InspectionGrade
     {
 
+        /// <summary>
+        /// 等级 code（主键）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Code { get; set; }
 
+        /// <summary>
+        /// 租户 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tenantId")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string TenantId { get; set; }
 
+        /// <summary>
+        /// 归属检测对象 code（逻辑 FK → inspection_objects，不强制）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionObjectCode")]
         public string InspectionObjectCode { get; set; }
 
+        /// <summary>
+        /// 等级名称
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Name { get; set; }
 
+        /// <summary>
+        /// 备注
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("remark")]
         public string Remark { get; set; }
 
+        /// <summary>
+        /// 排序号
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sortOrder")]
         public int SortOrder { get; set; }
 
+        /// <summary>
+        /// 创建时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CreatedAt { get; set; }
 
+        /// <summary>
+        /// 更新时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("updatedAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string UpdatedAt { get; set; }
@@ -71,4 +95,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 型号码表（M04 四码表之一）
+    /// </summary>
 }

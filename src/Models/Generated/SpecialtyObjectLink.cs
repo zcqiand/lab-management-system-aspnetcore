@@ -32,14 +32,23 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class SpecialtyObjectLink
     {
 
+        /// <summary>
+        /// 检测专项 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionSpecialtyCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionSpecialtyCode { get; set; }
 
+        /// <summary>
+        /// 检测项目 code
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionObjectCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string InspectionObjectCode { get; set; }
 
+        /// <summary>
+        /// 备注
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("remark")]
         public string Remark { get; set; }
 

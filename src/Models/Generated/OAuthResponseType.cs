@@ -36,4 +36,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         Code = 0,
 
     }
+
+    /// <summary>
+    /// 项目↔参数关联行（携带资质等级与出处页码）
+    /// </summary>
 }

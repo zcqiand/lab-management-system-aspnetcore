@@ -32,22 +32,37 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class TestRecord
     {
 
+        /// <summary>
+        /// 记录 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Id { get; set; }
 
+        /// <summary>
+        /// 租户 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tenantId")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string TenantId { get; set; }
 
+        /// <summary>
+        /// 所属样品 ID（逻辑 FK → samples）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sampleId")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string SampleId { get; set; }
 
+        /// <summary>
+        /// 检测参数 code（逻辑引用 M06，不强制）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("parameterCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ParameterCode { get; set; }
 
+        /// <summary>
+        /// 检测依据标准 code（逻辑引用 M06，不强制）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("standardCode")]
         public string StandardCode { get; set; }
 
@@ -58,21 +73,36 @@ namespace Lab.AspNetCore.Controllers.Generated
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.IDictionary<string, object> Ext { get; set; } = new System.Collections.Generic.Dictionary<string, object>();
 
+        /// <summary>
+        /// 技术要求快照（录入时点的要求文案，报告/列表直读）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("requirement")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Requirement { get; set; }
 
+        /// <summary>
+        /// 实测结果快照
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("result")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Result { get; set; }
 
+        /// <summary>
+        /// 判定结论快照（自动/人工判定产物）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("verdict")]
         public string Verdict { get; set; }
 
+        /// <summary>
+        /// 创建时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CreatedAt { get; set; }
 
+        /// <summary>
+        /// 更新时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("updatedAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string UpdatedAt { get; set; }

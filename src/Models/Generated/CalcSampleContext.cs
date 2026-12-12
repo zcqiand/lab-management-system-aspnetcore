@@ -54,4 +54,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 计算算法类型
+    /// </summary>
 }

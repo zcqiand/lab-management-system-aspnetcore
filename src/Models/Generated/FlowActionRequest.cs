@@ -32,19 +32,31 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class FlowActionRequest
     {
 
+        /// <summary>
+        /// 接样单 ID 列表
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ids")]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.List<string> Ids { get; set; } = new System.Collections.Generic.List<string>();
 
+        /// <summary>
+        /// 流程动作
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("action")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<FlowAction>))]
         public FlowAction Action { get; set; }
 
+        /// <summary>
+        /// 操作人（写入流程历史）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("operator")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Operator { get; set; }
 
+        /// <summary>
+        /// 退回/撤回原因
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reason")]
         public string Reason { get; set; }
 
@@ -58,4 +70,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 流程批量动作逐单结果
+    /// </summary>
 }

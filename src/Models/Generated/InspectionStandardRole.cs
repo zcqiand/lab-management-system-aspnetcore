@@ -39,4 +39,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         JUDGMENT = 1,
 
     }
+
+    /// <summary>
+    /// 检测标准状态
+    /// </summary>
 }

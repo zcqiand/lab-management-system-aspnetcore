@@ -45,4 +45,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         Rejected = 3,
 
     }
+
+    /// <summary>
+    /// 复验方式
+    /// </summary>
 }

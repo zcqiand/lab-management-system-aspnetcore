@@ -74,4 +74,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 创建检测参数请求（字段语义同 InspectionParameter 实体）
+    /// </summary>
 }

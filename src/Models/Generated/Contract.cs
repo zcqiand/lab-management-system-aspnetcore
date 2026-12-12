@@ -32,77 +32,140 @@ namespace Lab.AspNetCore.Controllers.Generated
     public partial class Contract
     {
 
+        /// <summary>
+        /// 合同 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Id { get; set; }
 
+        /// <summary>
+        /// 租户 ID
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tenantId")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string TenantId { get; set; }
 
+        /// <summary>
+        /// 合同编号
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("contractCode")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ContractCode { get; set; }
 
+        /// <summary>
+        /// 委托单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("clientUnit")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ClientUnit { get; set; }
 
+        /// <summary>
+        /// 工程名称
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("projectName")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ProjectName { get; set; }
 
+        /// <summary>
+        /// 工程地点
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("projectLocation")]
         public string ProjectLocation { get; set; }
 
+        /// <summary>
+        /// 施工单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("constructionUnit")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ConstructionUnit { get; set; }
 
+        /// <summary>
+        /// 检测专项 code（逻辑引用 M06 检测专项，不强制）
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionSpecialtyCode")]
         public string InspectionSpecialtyCode { get; set; }
 
+        /// <summary>
+        /// 建设单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("buildingUnit")]
         public string BuildingUnit { get; set; }
 
+        /// <summary>
+        /// 监理单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("supervisorUnit")]
         public string SupervisorUnit { get; set; }
 
+        /// <summary>
+        /// 送样人员
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionPerson")]
         public string InspectionPerson { get; set; }
 
+        /// <summary>
+        /// 送样人员电话
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionPhone")]
         public string InspectionPhone { get; set; }
 
+        /// <summary>
+        /// 见证单位
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("witnessUnit")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string WitnessUnit { get; set; }
 
+        /// <summary>
+        /// 见证人
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("witness")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Witness { get; set; }
 
+        /// <summary>
+        /// 见证人电话
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("witnessPhone")]
         public string WitnessPhone { get; set; }
 
+        /// <summary>
+        /// 联系人
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("contactPerson")]
         public string ContactPerson { get; set; }
 
+        /// <summary>
+        /// 联系电话
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("contactPhone")]
         public string ContactPhone { get; set; }
 
+        /// <summary>
+        /// 签订日期
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("entrustedDate")]
         public string EntrustedDate { get; set; }
 
+        /// <summary>
+        /// 合同状态
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(Lab.AspNetCore.Serialization.EnumMemberEnumConverter<ContractStatus>))]
         public ContractStatus Status { get; set; }
 
+        /// <summary>
+        /// 创建时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string CreatedAt { get; set; }
 
+        /// <summary>
+        /// 更新时间
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("updatedAt")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string UpdatedAt { get; set; }
@@ -117,4 +180,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 合同状态
+    /// </summary>
 }

@@ -95,4 +95,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 创建技术要求请求（复合主键三键必填；字段语义同实体）
+    /// </summary>
 }

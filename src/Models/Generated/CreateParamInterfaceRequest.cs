@@ -58,4 +58,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 创建报告名称界面请求（字段语义同 ReportNameInterface 实体）
+    /// </summary>
 }

@@ -46,4 +46,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 技术要求（检测对象×参数×判定标准三元组的限值定义，复合主键）
+    /// </summary>
 }
