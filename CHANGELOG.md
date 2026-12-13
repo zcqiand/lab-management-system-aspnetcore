@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 
+- fix(test): harness 复灌源补 teardown——OBJ-PG-T 测试对象行跑后即清（残留源三度复发收口，queue 件 3）：EfStorePgTest / EfMethodRequirementStorePgTest 两 fixture Cleanup 补删自灌父行（OBJ-PG-T / OBJ-PG-T-CALC + 共享父行 SP-SMK-001 带守卫条件删：junction 零引用才删，并行 fixture 重灌/真实种子复用同 code 不误伤）；「父行常驻 lab_test」旧策略退役，实证两测试类 10/10 绿后 `OBJ-PG-T%` 与 `SP-SMK-001` 库行双零。
 - chore(shared): 同步契约镜像——四码表 tenantId 摘键 + models 中文 @doc 补齐（shared 8546aa6..4d42191 随批）。
 - fix(auth+summary): **1.B⑯ 三缺陷批② refresh 租户保留链（2026-12-10，六仓回放第四仓，nextjs 6517279 / rails c2e263b / fastapi 03aad82 / springboot 060d87a 镜像）+ todayTestCount created_at 桶时区窗翻案**——
   修前 RT 不嵌 tenant_id（`LabJwtSigner.IssueRefresh` 两参，claim 恒缺）+ refresh 只读 RT claim：

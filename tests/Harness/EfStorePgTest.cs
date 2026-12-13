@@ -12,7 +12,8 @@ using Xunit;
 ///
 /// 分层（CI=翻译性 / gate=真库）：[Trait("Category", "RealDb")] 标记本测试集，
 /// ci.yml 用 --filter 排除（GitHub runner 够不到内网 PG）；suite gate L4 全量跑。
-/// 数据隔离：独立 tenant_id 前缀（PG-T-），全部用例走该前缀；fixture 末尾按前缀清理。
+/// 数据隔离：独立 tenant_id 前缀（PG-T-），全部用例走该前缀；fixture 末尾按前缀清理，
+/// 自灌父行（OBJ-PG-T / SP-SMK-001）同样末尾即清——跑完不留行。
 /// 不挂 [Trait("Fn", ...)]：脚手架级（LabDbContextModelTest 同约定）。
 /// </summary>
 [Trait("Category", "RealDb")]
@@ -50,8 +51,20 @@ public sealed class EfStorePgTest : IDisposable
         db.InspectionModels.Where(m => m.InspectionObjectCode == ObjCode).ExecuteDelete();
         db.InspectionParameters.Where(p => p.Code == "PAR-583").ExecuteDelete();
         db.InspectionReportNames.Where(r => r.Code == "RN-583").ExecuteDelete();
-        // 父行（objects/specialties 是平台级字典，同 code 复用；清业务行即够）
+        // 父行也跑完即清（2026-12-13 残留源三度复发收口）：OBJ-PG-T 残留曾三度打穿
+        // react/angular gate 的种子纯度断言，「父行常驻」旧策略退役。
+        db.InspectionObjects.Where(o => o.Code == ObjCode).ExecuteDelete();
+        CleanupSharedSpecialty(db);
         db.SaveChanges();
+    }
+
+    /// <summary>SP-SMK-001 共享父行的清场（两类 fixture 共用）：仅当已无 junction 引用
+    /// 才删——另一 fixture 并行重灌中（ON CONFLICT DO NOTHING 即在）不误删，
+    /// 真实种子若复用同 code 也不动（DELETE 带守卫，非裸删）。</summary>
+    internal static void CleanupSharedSpecialty(LabDbContext db)
+    {
+        db.Database.ExecuteSql(
+            $"DELETE FROM inspection_specialties WHERE code = {SeedSpecialtyCode} AND NOT EXISTS (SELECT 1 FROM inspection_specialty_objects WHERE inspection_specialty_code = {SeedSpecialtyCode})");
     }
 
     /// <summary>真库 FK：inspection_models.inspection_object_code → inspection_objects.code，
@@ -74,9 +87,10 @@ public sealed class EfStorePgTest : IDisposable
                 SourceProjectNo = "SRC-PG-T",
                 SourceProjectName = "PG 测试项目",
                 Name = "PG 测试对象",
-                // 5.74：父行常驻 lab_test（Cleanup 有意不清），SortOrder 必须压尾——
-                // 曾用 0 抢占 lab-react CategoryDictList 默认选中位（客户端按
-                // sortOrder 升序取 [0]），令 categoryDictPages M04.F06.I01 确定性红。
+                // SortOrder 压尾：运行窗口内该行对并发读者（react/angular gate 若同时
+                // 打真库）可见，曾用 0 抢占 lab-react CategoryDictList 默认选中位
+                // （客户端按 sortOrder 升序取 [0]），令 categoryDictPages M04.F06.I01
+                // 确定性红。运行结束 Cleanup 即删，不再常驻。
                 SortOrder = 9_999,
                 CreatedAt = "2026-01-01T00:00:00Z",
                 UpdatedAt = "2026-01-01T00:00:00Z",

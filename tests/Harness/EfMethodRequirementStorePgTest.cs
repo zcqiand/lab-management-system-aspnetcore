@@ -47,6 +47,10 @@ public sealed class EfMethodRequirementStorePgTest : IDisposable
             .ExecuteDelete();
         db.InspectionParameters.Where(p => p.Code == ParamCode).ExecuteDelete();
         db.InspectionStandards.Where(s => s.Code == StdACode || s.Code == StdZCode).ExecuteDelete();
+        // 父行（OBJ-PG-T-CALC）与共享父行（SP-SMK-001）跑完即清
+        // （2026-12-13 残留源三度复发收口，EfStorePgTest 同款；「父行常驻」旧策略退役）。
+        db.InspectionObjects.Where(o => o.Code == ObjCode).ExecuteDelete();
+        EfStorePgTest.CleanupSharedSpecialty(db);
         db.SaveChanges();
     }
 
