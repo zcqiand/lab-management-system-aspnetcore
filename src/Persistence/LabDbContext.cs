@@ -304,9 +304,8 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
     {
         e.ToTable(table);
         e.HasKey("Code"); // V004 PK=code
-        // tenant_id 已摘（2026-11-09 人裁：字典表全局共享、DB 无列）——DTO 的 TenantId
-        // 仍 required（契约面挂账人裁），EF 侧 Ignore（与 TechnicalRequirement 同规矩）
-        e.Ignore("TenantId");
+        // tenant_id 已摘（2026-11-09 人裁：字典表全局共享、DB 无列）——契约面 TenantId
+        // 亦已随 shared 四码表摘键同步摘除（2026-12-13 shared 4d42191 regen），无需 Ignore。
         e.Ignore("AdditionalProperties"); // JsonExtensionData 字典不可映射（与其余实体逐个 Ignore 同规矩）
     }
 

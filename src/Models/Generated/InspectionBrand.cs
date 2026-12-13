@@ -40,13 +40,6 @@ namespace Lab.AspNetCore.Controllers.Generated
         public string Code { get; set; }
 
         /// <summary>
-        /// 租户 ID
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tenantId")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string TenantId { get; set; }
-
-        /// <summary>
         /// 归属检测对象 code（逻辑 FK → inspection_objects，不强制）
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionObjectCode")]

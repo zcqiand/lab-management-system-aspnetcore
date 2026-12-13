@@ -24,7 +24,6 @@ public sealed class CatalogService(ICatalogStore store)
         var m = new InspectionModel
         {
             Code = body.Code,
-            TenantId = tenantId,
             InspectionObjectCode = body.InspectionObjectCode ?? "",
             Name = body.Name,
             Remark = body.Remark ?? "",
@@ -67,7 +66,6 @@ public sealed class CatalogService(ICatalogStore store)
         var s = new InspectionSpec
         {
             Code = body.Code,
-            TenantId = tenantId,
             InspectionObjectCode = body.InspectionObjectCode ?? "",
             Name = body.Name,
             Remark = body.Remark ?? "",
@@ -110,7 +108,6 @@ public sealed class CatalogService(ICatalogStore store)
         var g = new InspectionGrade
         {
             Code = body.Code,
-            TenantId = tenantId,
             InspectionObjectCode = body.InspectionObjectCode ?? "",
             Name = body.Name,
             Remark = body.Remark ?? "",
@@ -153,7 +150,6 @@ public sealed class CatalogService(ICatalogStore store)
         var b = new InspectionBrand
         {
             Code = body.Code,
-            TenantId = tenantId,
             InspectionObjectCode = body.InspectionObjectCode ?? "",
             Name = body.Name,
             Remark = body.Remark ?? "",

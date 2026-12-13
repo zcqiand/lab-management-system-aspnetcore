@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 
+- chore(shared): 同步契约镜像——四码表 tenantId 摘键 + models 中文 @doc 补齐（shared 8546aa6..4d42191 随批）。
 - fix(auth+summary): **1.B⑯ 三缺陷批② refresh 租户保留链（2026-12-10，六仓回放第四仓，nextjs 6517279 / rails c2e263b / fastapi 03aad82 / springboot 060d87a 镜像）+ todayTestCount created_at 桶时区窗翻案**——
   修前 RT 不嵌 tenant_id（`LabJwtSigner.IssueRefresh` 两参，claim 恒缺）+ refresh 只读 RT claim：
   每次刷新静默重置回快照首租户（switch-tenant 已选租户被冲掉）。修复四面：

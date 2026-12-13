@@ -89,7 +89,6 @@ public sealed class EfStorePgTest : IDisposable
     private static InspectionModel Model(string code, string name, int sortOrder = 0) => new()
     {
         Code = code,
-        TenantId = Tenant,
         InspectionObjectCode = ObjCode,
         Name = name,
         SortOrder = sortOrder,

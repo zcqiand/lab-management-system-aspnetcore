@@ -7,7 +7,8 @@ using Xunit;
 
 /// <summary>
 /// M04.F06/F07/F08/F09 码表 fnTest（B2）。语义基准：lab-springboot CatalogServiceTest
-/// （tenant 过滤 / objectCode 精确 / keyword 大小写不敏包含 / sortOrder+code 排序 / PATCH / 404）。
+/// （objectCode 精确 / keyword 大小写不敏包含 / sortOrder+code 排序 / PATCH / 404）。
+/// 四码表 tenantId 已摘键（shared 4d42191：平台级全局共享，DTO 不再携带 tenant 面）。
 /// </summary>
 public class CatalogServiceTest
 {
@@ -16,7 +17,6 @@ public class CatalogServiceTest
     private static InspectionModel Model(string code, string name, int sortOrder = 0, string obj = "OBJ-CONCRETE") => new()
     {
         Code = code,
-        TenantId = Tenant,
         InspectionObjectCode = obj,
         Name = name,
         SortOrder = sortOrder,
@@ -72,7 +72,6 @@ public class CatalogServiceTest
             SortOrder = 5,
         });
 
-        Assert.Equal(Tenant, m.TenantId);
         Assert.Equal("M-NEW", m.Code);
         Assert.Equal(m.CreatedAt, m.UpdatedAt);
     }
@@ -135,8 +134,8 @@ public class CatalogServiceTest
     public void ListSpecs_keywordFiltersByName()
     {
         var store = new InMemoryCatalogStore();
-        store.SaveSpec(new InspectionSpec { Code = "S-1", TenantId = Tenant, Name = "Fire-A", CreatedAt = "t", UpdatedAt = "t" });
-        store.SaveSpec(new InspectionSpec { Code = "S-2", TenantId = Tenant, Name = "Cold-B", CreatedAt = "t", UpdatedAt = "t" });
+        store.SaveSpec(new InspectionSpec { Code = "S-1", Name = "Fire-A", CreatedAt = "t", UpdatedAt = "t" });
+        store.SaveSpec(new InspectionSpec { Code = "S-2", Name = "Cold-B", CreatedAt = "t", UpdatedAt = "t" });
         var service = new CatalogService(store);
 
         Assert.Single(service.ListSpecs(Tenant, null, "fire"));
@@ -151,7 +150,6 @@ public class CatalogServiceTest
         var s = service.CreateSpec(Tenant, new CreateCatalogEntryRequest { Code = "S-NEW", Name = "新规格" });
 
         Assert.Equal("S-NEW", s.Code);
-        Assert.Equal(Tenant, s.TenantId);
     }
 
     [Fact]
@@ -159,7 +157,7 @@ public class CatalogServiceTest
     public void UpdateSpec_patchSemantics()
     {
         var store = new InMemoryCatalogStore();
-        store.SaveSpec(new InspectionSpec { Code = "S-1", TenantId = Tenant, Name = "旧", CreatedAt = "t", UpdatedAt = "t" });
+        store.SaveSpec(new InspectionSpec { Code = "S-1", Name = "旧", CreatedAt = "t", UpdatedAt = "t" });
         var service = new CatalogService(store);
 
         var s = service.UpdateSpec(Tenant, "S-1", new UpdateCatalogEntryRequest { Remark = "备注" });
@@ -191,8 +189,8 @@ public class CatalogServiceTest
     public void ListGrades_objectCodeFilter()
     {
         var store = new InMemoryCatalogStore();
-        store.SaveGrade(new InspectionGrade { Code = "G-1", TenantId = Tenant, InspectionObjectCode = "OBJ-A", Name = "一级", CreatedAt = "t", UpdatedAt = "t" });
-        store.SaveGrade(new InspectionGrade { Code = "G-2", TenantId = Tenant, InspectionObjectCode = "OBJ-B", Name = "二级", CreatedAt = "t", UpdatedAt = "t" });
+        store.SaveGrade(new InspectionGrade { Code = "G-1", InspectionObjectCode = "OBJ-A", Name = "一级", CreatedAt = "t", UpdatedAt = "t" });
+        store.SaveGrade(new InspectionGrade { Code = "G-2", InspectionObjectCode = "OBJ-B", Name = "二级", CreatedAt = "t", UpdatedAt = "t" });
         var service = new CatalogService(store);
 
         Assert.Single(service.ListGrades(Tenant, "OBJ-A", null));
@@ -215,7 +213,7 @@ public class CatalogServiceTest
     public void UpdateGrade_rename()
     {
         var store = new InMemoryCatalogStore();
-        store.SaveGrade(new InspectionGrade { Code = "G-1", TenantId = Tenant, Name = "旧", CreatedAt = "t", UpdatedAt = "t" });
+        store.SaveGrade(new InspectionGrade { Code = "G-1", Name = "旧", CreatedAt = "t", UpdatedAt = "t" });
         var service = new CatalogService(store);
 
         Assert.Equal("新", service.UpdateGrade(Tenant, "G-1", new UpdateCatalogEntryRequest { Name = "新" }).Name);
@@ -226,7 +224,7 @@ public class CatalogServiceTest
     public void DeleteGrade_removes()
     {
         var store = new InMemoryCatalogStore();
-        store.SaveGrade(new InspectionGrade { Code = "G-1", TenantId = Tenant, Name = "一级", CreatedAt = "t", UpdatedAt = "t" });
+        store.SaveGrade(new InspectionGrade { Code = "G-1", Name = "一级", CreatedAt = "t", UpdatedAt = "t" });
         var service = new CatalogService(store);
 
         service.DeleteGrade(Tenant, "G-1");
@@ -240,8 +238,8 @@ public class CatalogServiceTest
     public void ListBrands_keywordFiltersByCode()
     {
         var store = new InMemoryCatalogStore();
-        store.SaveBrand(new InspectionBrand { Code = "HRB400", TenantId = Tenant, Name = "热轧带肋", CreatedAt = "t", UpdatedAt = "t" });
-        store.SaveBrand(new InspectionBrand { Code = "Q235", TenantId = Tenant, Name = "碳素结构", CreatedAt = "t", UpdatedAt = "t" });
+        store.SaveBrand(new InspectionBrand { Code = "HRB400", Name = "热轧带肋", CreatedAt = "t", UpdatedAt = "t" });
+        store.SaveBrand(new InspectionBrand { Code = "Q235", Name = "碳素结构", CreatedAt = "t", UpdatedAt = "t" });
         var service = new CatalogService(store);
 
         var outList = service.ListBrands(Tenant, null, "hrb");
@@ -259,7 +257,6 @@ public class CatalogServiceTest
         var b = service.CreateBrand(Tenant, new CreateCatalogEntryRequest { Code = "B-NEW", Name = "新牌号", SortOrder = 2 });
 
         Assert.Equal(2, b.SortOrder);
-        Assert.Equal(Tenant, b.TenantId);
     }
 
     [Fact]
@@ -277,7 +274,7 @@ public class CatalogServiceTest
         var catalog = new InMemoryCatalogStore();
         var requirements = new InMemoryRequirementStore();
         catalog.BrandDeleted += requirements.OnBrandDeleted;
-        catalog.SaveBrand(new InspectionBrand { Code = "HRB400", TenantId = Tenant, Name = "热轧带肋", CreatedAt = "t", UpdatedAt = "t" });
+        catalog.SaveBrand(new InspectionBrand { Code = "HRB400", Name = "热轧带肋", CreatedAt = "t", UpdatedAt = "t" });
         requirements.Save(new TechnicalRequirement
         {
             InspectionObjectCode = "OBJ",
