@@ -49,36 +49,13 @@ public class EfQueryTranslatabilityTest
         _ = Sql(EfFlowStore.BuildFilterRecordsQuery(db, "TENANT-X", "SMP-1"));
     }
 
+    /// <summary>REQ-2026-044 批②（ADR-0061）：Catalog/Dictionary/MethodRequirement 三测例
+    /// 随 M06/M04 store 面退役删除；report-names 窄读行（EfReportNameLookup）补位。</summary>
     [Fact]
-    public void CatalogStore_queries_translate()
+    public void ReportNameLookup_query_translates()
     {
         using var db = NewContext();
 
-        _ = Sql(EfCatalogStore.BuildFilterModelsQuery(db, "TENANT-X", "OBJ-1", "kw"));
-        _ = Sql(EfCatalogStore.BuildFilterSpecsQuery(db, "TENANT-X", "OBJ-1", "kw"));
-        _ = Sql(EfCatalogStore.BuildFilterGradesQuery(db, "TENANT-X", "OBJ-1", "kw"));
-        _ = Sql(EfCatalogStore.BuildFilterBrandsQuery(db, "TENANT-X", "OBJ-1", "kw"));
-    }
-
-    [Fact]
-    public void DictionaryStore_queries_translate()
-    {
-        using var db = NewContext();
-
-        _ = Sql(EfDictionaryStore.BuildFilterSpecialtiesQuery(db, "kw"));
-        _ = Sql(EfDictionaryStore.BuildFilterParametersQuery(db, "kw", null));
-        _ = Sql(EfDictionaryStore.BuildFilterStandardsQuery(db, "kw", null));
-        _ = Sql(EfDictionaryStore.BuildFilterReportNamesQuery(db, "kw"));
-        _ = Sql(EfDictionaryStore.BuildFilterInterfacesQuery(db, "kw"));
-        _ = Sql(EfDictionaryStore.BuildFilterObjectsQuery(db, "SP-1", "kw"));
-    }
-
-    [Fact]
-    public void MethodRequirementStore_queries_translate()
-    {
-        using var db = NewContext();
-
-        _ = Sql(EfMethodStore.BuildFilterQuery(db, "OBJ-1", "PRM-1"));
-        _ = Sql(EfRequirementStore.BuildFilterQuery(db, "OBJ-1", "PRM-1", "STD-1", null));
+        _ = Sql(db.ReportNameRows.OrderBy(r => r.Code));
     }
 }

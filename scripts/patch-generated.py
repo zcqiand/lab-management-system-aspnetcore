@@ -10,6 +10,7 @@
      （frontend-bind 契约，前端 react/vue 用），改成 object 保持可编译。
   2. RequirementComparison 枚举值 "≥"/"≤" 清洗后都成 `_`，"="/"eq" 都成 `Eq`
      —— C# 标识符冲突。EnumMember 值保持线上格式不变，只改标识符。
+     （REQ-2026-044 批②后枚举随 M04 摘面从契约消失，本修补转条件跳过。）
 """
 
 from __future__ import annotations
@@ -27,19 +28,23 @@ GENERATED = ROOT / "src" / "Controllers" / "Generated" / "AllGenerated.cs"
 def patch_state_property(text: str) -> str:
     old = "public State State { get; set; } = new State();"
     # CS8669：生成文件无 #nullable 上下文，不能用 object? —— 用 object + 注释
-    new = "public object State { get; set; } // oneOf AuthState 判别联合，NSwag 无法映射，后端不消费"
+    new = (
+        "public object State { get; set; } // oneOf AuthState 判别联合，NSwag 无法映射，后端不消费"
+    )
     if old in text:
         return text.replace(old, new)
     if new in text:
         return text  # 已修补（幂等）
-    raise SystemExit(f"patch-generated: 未找到 State 属性模式 —— NSwag 输出变了，请更新修补脚本")
+    raise SystemExit("patch-generated: 未找到 State 属性模式 —— NSwag 输出变了，请更新修补脚本")
 
 
 def patch_requirement_comparison(text: str) -> str:
     enum_block_re = re.compile(r"public enum RequirementComparison\b.*?\n    \}", re.DOTALL)
     m = enum_block_re.search(text)
     if not m:
-        raise SystemExit("patch-generated: 未找到 RequirementComparison —— NSwag 输出变了，请更新修补脚本")
+        # REQ-2026-044 批②（ADR-0061）：M04 技术要求面摘除，RequirementComparison 枚举
+        # 随契约消失——修补对象没了，跳过。若枚举重新出现（契约回摆），本分支照常修补。
+        return text
     block = m.group(0)
     # 按出现顺序重命名冲突成员；EnumMember Value 保持线上格式不变
     patched = block.replace("_ = 0,", "Ge = 0,", 1)
@@ -58,7 +63,9 @@ def patch_enum_converter(text: str) -> str:
         return text.replace(old, new)
     if new in text:
         return text  # 已修补（幂等）
-    raise SystemExit("patch-generated: 未找到 JsonStringEnumConverter 模式 -- NSwag 输出变了，请更新修补脚本")
+    raise SystemExit(
+        "patch-generated: 未找到 JsonStringEnumConverter 模式 -- NSwag 输出变了，请更新修补脚本"
+    )
 
 
 def patch_nullable_query_params(text: str) -> str:
@@ -70,17 +77,19 @@ def patch_nullable_query_params(text: str) -> str:
 
     只改 FromQuery string（路径段 id / body 不动 —— body 本就有 Required 特性）。
     """
-    pattern = re.compile(
-        r"(\[Microsoft\.AspNetCore\.Mvc\.FromQuery\]) string (\w+)"
-    )
+    pattern = re.compile(r"(\[Microsoft\.AspNetCore\.Mvc\.FromQuery\]) string (\w+)")
+
     def _sub(m: re.Match) -> str:
         return f"{m.group(1)} string? {m.group(2)}"
+
     patched, n = pattern.subn(_sub, text)
     if n == 0:
         # 幂等：已经是 string? 就无 FromQuery string（非 ?）残留
         if re.search(r"\[Microsoft\.AspNetCore\.Mvc\.FromQuery\]\s+string\?", text):
             return text
-        raise SystemExit("patch-generated: 未找到 FromQuery string 模式 -- NSwag 输出变了，请更新修补脚本")
+        raise SystemExit(
+            "patch-generated: 未找到 FromQuery string 模式 -- NSwag 输出变了，请更新修补脚本"
+        )
     return patched
 
 
@@ -113,7 +122,9 @@ def patch_update_sample_ext_no_initializer(text: str) -> str:
     class_re = re.compile(r"public partial class UpdateSampleExtRequest\b.*?\n    \}", re.DOTALL)
     m = class_re.search(text)
     if not m:
-        raise SystemExit("patch-generated: 未找到 UpdateSampleExtRequest —— NSwag 输出变了，请更新修补脚本")
+        raise SystemExit(
+            "patch-generated: 未找到 UpdateSampleExtRequest —— NSwag 输出变了，请更新修补脚本"
+        )
     block = m.group(0)
     old_prop = (
         "public System.Collections.Generic.IDictionary<string, string> Ext { get; set; }"
@@ -123,7 +134,9 @@ def patch_update_sample_ext_no_initializer(text: str) -> str:
     if old_prop not in block:
         if new_prop in block:  # 已修补（幂等）
             return text
-        raise SystemExit("patch-generated: 未找到 Ext initializer 模式 —— NSwag 输出变了，请更新修补脚本")
+        raise SystemExit(
+            "patch-generated: 未找到 Ext initializer 模式 —— NSwag 输出变了，请更新修补脚本"
+        )
     return text.replace(block, block.replace(old_prop, new_prop))
 
 

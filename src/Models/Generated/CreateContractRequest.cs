@@ -102,6 +102,6 @@ namespace Lab.AspNetCore.Controllers.Generated
     }
 
     /// <summary>
-    /// 创建检测项目请求（字段语义同 InspectionObject 实体）
+    /// 创建接样单请求（字段语义同 SampleReceipt 实体；流程状态由服务端初始化）
     /// </summary>
 }

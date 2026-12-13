@@ -34,7 +34,7 @@ namespace Lab.AspNetCore.Controllers.Generated
 
         [System.Text.Json.Serialization.JsonPropertyName("items")]
         [System.ComponentModel.DataAnnotations.Required]
-        public System.Collections.Generic.List<InspectionModel> Items { get; set; } = new System.Collections.Generic.List<InspectionModel>();
+        public System.Collections.Generic.List<Sample> Items { get; set; } = new System.Collections.Generic.List<Sample>();
 
         /// <summary>
         /// 当前实现仅回显，不切片：参照实现返回全量，无分页语义。

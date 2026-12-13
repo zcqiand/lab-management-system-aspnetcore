@@ -36,7 +36,7 @@ namespace Lab.AspNetCore.Controllers.Generated
         /// </remarks>
         /// <returns>The request has succeeded.</returns>
         [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/test-records")]
-        public abstract System.Threading.Tasks.Task<Response24> ListTestRecords([Microsoft.AspNetCore.Mvc.FromQuery] int? page, [Microsoft.AspNetCore.Mvc.FromQuery] int? pageSize, [Microsoft.AspNetCore.Mvc.FromQuery] string? sampleId, [Microsoft.AspNetCore.Mvc.FromQuery] string? parameterCode);
+        public abstract System.Threading.Tasks.Task<Response4> ListTestRecords([Microsoft.AspNetCore.Mvc.FromQuery] int? page, [Microsoft.AspNetCore.Mvc.FromQuery] int? pageSize, [Microsoft.AspNetCore.Mvc.FromQuery] string? sampleId, [Microsoft.AspNetCore.Mvc.FromQuery] string? parameterCode);
 
         /// <returns>The request has succeeded.</returns>
         [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("api/test-records")]
@@ -56,7 +56,7 @@ namespace Lab.AspNetCore.Controllers.Generated
 
         /// <returns>The request has succeeded.</returns>
         [Microsoft.AspNetCore.Mvc.HttpPatch, Microsoft.AspNetCore.Mvc.Route("api/test-records/{id}/verdict")]
-        public abstract System.Threading.Tasks.Task<TestRecord> SetVerdict([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired] string id, [Microsoft.AspNetCore.Mvc.FromBody] [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired] Body9 body);
+        public abstract System.Threading.Tasks.Task<TestRecord> SetVerdict([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired] string id, [Microsoft.AspNetCore.Mvc.FromBody] [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired] Body2 body);
 
     }
 

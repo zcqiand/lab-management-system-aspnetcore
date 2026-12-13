@@ -16,7 +16,7 @@ using Lab.AspNetCore.Data;
 /// ReportOutputByStatus{generated,pending,issued} /
 /// FunnelByStage{pending_collect,received,testing,reporting,reviewing,issued}。
 /// </summary>
-public sealed class SummaryService(IFlowStore store, IDictionaryStore dictionaryStore)
+public sealed class SummaryService(IFlowStore store, IReportNameLookup reportNameLookup)
 {
     private static readonly (string Key, string Label)[] Columns =
     {
@@ -86,7 +86,8 @@ public sealed class SummaryService(IFlowStore store, IDictionaryStore dictionary
 
         // ─── M05.F01.I03 按材料类型合格率 ───
         // 码表全量预载（categoryCode → summaryName），避免逐条查库的 N+1。
-        var summaryNameByCode = dictionaryStore.FilterReportNames(null)
+        // REQ-2026-044 批②：M06/M04 store 面退役，改窄读 IReportNameLookup。
+        var summaryNameByCode = reportNameLookup.List()
             .GroupBy(rn => rn.Code, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First().SummaryName ?? "", StringComparer.Ordinal);
         var matTotal = new Dictionary<string, int> { ["concrete"] = 0, ["rebar"] = 0, ["sand"] = 0 };

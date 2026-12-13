@@ -5,6 +5,29 @@
 
 ## [Unreleased]
 
+- feat(contract)!: **REQ-2026-044 批②（ADR-0061 人裁 2026-12-13）：M06/M04 接口面摘除——检测能力/基础数据全域收敛 rules 仓**——
+  shared openapi 摘面（M06 F01-F10 + M04 F06-F09 route 全撤，omit-unreachable-types 剪掉
+  InspectionSpecialty/Object/Parameter/Standard、CalculationMethod、TechnicalRequirement、
+  ParamInterface、ReportName、Catalog 型号/规格/等级/牌号族与 junction links 生成模型）；
+  本仓随摘面删除 25 件手写 M06/M04 层：
+  Controllers/Generated 6 件（InspectionDictionary/CalculationMethods/TechnicalRequirements/
+  ReportNames/ParamInterfaces/ReportNameInterfaces/Catalog/Calc）+
+  Controllers/Implementation 3 件（Dictionary/MethodAndRequirement/Catalog）+
+  Services 4 件（Dictionary/Junction/MethodAndRequirement/Catalog）+
+  Persistence 3 件（EfDictionaryStore/EfMethodRequirementStore/EfCatalogStore）+
+  tests 9 件（TestDoubles 3 + ServiceTest 4 + EfMethodRequirementStorePgTest + ErrorEnvelopeTest）。
+  **B3 读路径收窄重接线**：SummaryService 材料映射的 report-name 码表窄读改
+  `IReportNameLookup`（本仓局部接口）+ `ReportNameRow`（本地 EF 实体，映射
+  inspection_report_names 唯一残读面）+ `EfReportNameLookup`；EfStoreOps 自
+  EfCatalogStore.cs 拆出单挂（EfFlowStore upsert 语义仍依赖）；LabDbContext 收缩至
+  5 实体（B3 四表 + ReportNameRow），schema 测试断言 24→5 同批改写。
+  gen-shared 全链重跑：patch-generated.py RequirementComparison 修补转条件跳过
+  （枚举随摘面从契约消失）；NSwag 编号 DTO 重排（Response5/16/23/24→Response/2/3/4、
+  Body9→Body2）Implementation 同批重接线；门 L0-L5 exit 0。
+  镜像废弃提案已 stage（68 行，`.state/tree-change.json`，废弃属人裁项待人工 --approve；
+  本仓树无 M06.F09/F10，与 nextjs 81 行差异=镜像子集差异）。
+  **兄弟仓同步清单**：springboot / rails / fastapi / kotlin / laravel / go / django 七仓同批
+  （同摘面同删除形状）；CT expectAllGone 404 断言批随批③前收口。
 - fix(test): harness 复灌源补 teardown——OBJ-PG-T 测试对象行跑后即清（残留源三度复发收口，queue 件 3）：EfStorePgTest / EfMethodRequirementStorePgTest 两 fixture Cleanup 补删自灌父行（OBJ-PG-T / OBJ-PG-T-CALC + 共享父行 SP-SMK-001 带守卫条件删：junction 零引用才删，并行 fixture 重灌/真实种子复用同 code 不误伤）；「父行常驻 lab_test」旧策略退役，实证两测试类 10/10 绿后 `OBJ-PG-T%` 与 `SP-SMK-001` 库行双零。
 - chore(shared): 同步契约镜像——四码表 tenantId 摘键 + models 中文 @doc 补齐（shared 8546aa6..4d42191 随批）。
 - fix(auth+summary): **1.B⑯ 三缺陷批② refresh 租户保留链（2026-12-10，六仓回放第四仓，nextjs 6517279 / rails c2e263b / fastapi 03aad82 / springboot 060d87a 镜像）+ todayTestCount created_at 桶时区窗翻案**——

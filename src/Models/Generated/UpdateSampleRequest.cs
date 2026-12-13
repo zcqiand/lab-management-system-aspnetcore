@@ -95,6 +95,6 @@ namespace Lab.AspNetCore.Controllers.Generated
     }
 
     /// <summary>
-    /// 更新技术要求请求（复合主键三键定位、不可改；仅传字段更新）
+    /// 更新检测记录请求（仅传字段更新，未传字段保持不变）
     /// </summary>
 }

@@ -36,7 +36,7 @@ namespace Lab.AspNetCore.Controllers.Generated
         /// </remarks>
         /// <returns>The request has succeeded.</returns>
         [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/samples")]
-        public abstract System.Threading.Tasks.Task<Response23> ListSamples([Microsoft.AspNetCore.Mvc.FromQuery] int? page, [Microsoft.AspNetCore.Mvc.FromQuery] int? pageSize, [Microsoft.AspNetCore.Mvc.FromQuery] string? receiptId, [Microsoft.AspNetCore.Mvc.FromQuery] string? keyword);
+        public abstract System.Threading.Tasks.Task<Response3> ListSamples([Microsoft.AspNetCore.Mvc.FromQuery] int? page, [Microsoft.AspNetCore.Mvc.FromQuery] int? pageSize, [Microsoft.AspNetCore.Mvc.FromQuery] string? receiptId, [Microsoft.AspNetCore.Mvc.FromQuery] string? keyword);
 
         /// <returns>The request has succeeded.</returns>
         [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("api/samples")]

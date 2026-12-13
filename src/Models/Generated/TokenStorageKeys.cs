@@ -76,6 +76,6 @@ namespace Lab.AspNetCore.Controllers.Generated
     }
 
     /// <summary>
-    /// 更新计算方法请求（主键两键不可改；仅传字段更新）
+    /// 更新合同请求（仅传字段更新，未传字段保持不变）
     /// </summary>
 }

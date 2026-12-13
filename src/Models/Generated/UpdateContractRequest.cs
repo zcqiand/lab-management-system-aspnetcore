@@ -96,6 +96,6 @@ namespace Lab.AspNetCore.Controllers.Generated
     }
 
     /// <summary>
-    /// 更新检测项目请求（仅传字段更新；code 主键不可改）
+    /// 样品扩展属性整体替换请求（PUT 语义：整体覆盖，非合并）
     /// </summary>
 }

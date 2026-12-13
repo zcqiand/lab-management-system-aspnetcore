@@ -334,8 +334,4 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
-
-    /// <summary>
-    /// 专项↔项目关联行
-    /// </summary>
 }

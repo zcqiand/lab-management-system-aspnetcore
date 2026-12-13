@@ -16,12 +16,12 @@ public sealed class ContractsController(ContractService service, ITenantContext 
     private readonly ITenantContext _tenantContext = tenantContext;
 
     // @entry M02.F01.I01 — 合同列表：关键字（编码/项目名）+状态过滤（book anchor xr-know-016）
-    public override Task<Response5> ListContracts(
+    public override Task<Response> ListContracts(
         [FromQuery] int? page, [FromQuery] int? pageSize,
         [FromQuery] string? keyword, [FromQuery] ContractStatus? status)
     {
         var items = _service.List(_tenantContext.TenantId, keyword, status).ToList();
-        return Task.FromResult(new Response5
+        return Task.FromResult(new Response
         {
             Items = items,
             Page = page ?? 1,
@@ -68,12 +68,12 @@ public sealed class ReceiptsController(
     private readonly ReportFlowService _flowService = flowService;
     private readonly ITenantContext _tenantContext = tenantContext;
 
-    public override Task<Response16> ListReceipts(
+    public override Task<Response2> ListReceipts(
         [FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? keyword,
         [FromQuery] string? contractId, [FromQuery] FlowStatus? flowStatus, [FromQuery] string? filter)
     {
         var items = _service.List(_tenantContext.TenantId, contractId, flowStatus, keyword, filter).ToList();
-        return Task.FromResult(new Response16
+        return Task.FromResult(new Response2
         {
             Items = items,
             Page = page ?? 1,
@@ -138,12 +138,12 @@ public sealed class SamplesController(SampleService service, ITenantContext tena
     private readonly SampleService _service = service;
     private readonly ITenantContext _tenantContext = tenantContext;
 
-    public override Task<Response23> ListSamples(
+    public override Task<Response3> ListSamples(
         [FromQuery] int? page, [FromQuery] int? pageSize,
         [FromQuery] string? receiptId, [FromQuery] string? keyword)
     {
         var items = _service.List(_tenantContext.TenantId, receiptId, keyword).ToList();
-        return Task.FromResult(new Response23
+        return Task.FromResult(new Response3
         {
             Items = items,
             Page = page ?? 1,
@@ -182,13 +182,13 @@ public sealed class TestRecordsController(TestRecordService service, ITenantCont
     private readonly TestRecordService _service = service;
     private readonly ITenantContext _tenantContext = tenantContext;
 
-    public override Task<Response24> ListTestRecords(
+    public override Task<Response4> ListTestRecords(
         [FromQuery] int? page, [FromQuery] int? pageSize,
         [FromQuery] string? sampleId, [FromQuery] string? parameterCode)
     {
         // parameterCode 接收未用（镜像 springboot：list 只按 tenant+sampleId 过滤）
         var items = _service.List(_tenantContext.TenantId, sampleId).ToList();
-        return Task.FromResult(new Response24
+        return Task.FromResult(new Response4
         {
             Items = items,
             Page = page ?? 1,
@@ -214,6 +214,6 @@ public sealed class TestRecordsController(TestRecordService service, ITenantCont
     }
 
     // M03.F03.I11 改判（生成基类是 PATCH；springboot 侧契约是 PUT —— 以生成为准）
-    public override Task<TestRecord> SetVerdict(string id, [FromBody] Body9 body) =>
+    public override Task<TestRecord> SetVerdict(string id, [FromBody] Body2 body) =>
         Task.FromResult(_service.SetVerdict(_tenantContext.TenantId, id, body.Verdict ?? ""));
 }

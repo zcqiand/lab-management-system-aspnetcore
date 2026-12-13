@@ -128,29 +128,18 @@ var dataSource = new Npgsql.NpgsqlDataSourceBuilder(connectionString).EnableDyna
 // 这里手挂 convention。L4 测试 LabDbContextConfigTest 锁住列名映射。
 builder.Services.AddDbContext<LabDbContext>(
     options => options.UseNpgsql(dataSource).UseSnakeCaseNamingConvention());
-builder.Services.AddScoped<EfCatalogStore>();
-builder.Services.AddScoped<EfMethodStore>();
-builder.Services.AddScoped<EfRequirementStore>();
 builder.Services.AddScoped<EfFlowStore>();
-builder.Services.AddScoped<EfDictionaryStore>();
-builder.Services.AddScoped<EfJunctionStore>();
-builder.Services.AddScoped<ICatalogStore>(sp => sp.GetRequiredService<EfCatalogStore>());
-builder.Services.AddScoped<IMethodStore>(sp => sp.GetRequiredService<EfMethodStore>());
-builder.Services.AddScoped<IRequirementStore>(sp => sp.GetRequiredService<EfRequirementStore>());
 builder.Services.AddScoped<IFlowStore>(sp => sp.GetRequiredService<EfFlowStore>());
-builder.Services.AddScoped<IDictionaryStore>(sp => sp.GetRequiredService<EfDictionaryStore>());
-builder.Services.AddScoped<IJunctionStore>(sp => sp.GetRequiredService<EfJunctionStore>());
+// REQ-2026-044 批②（ADR-0061）：M06/M04 面摘除——summary 材料映射的报告名称读路径
+// 收窄为 IReportNameLookup（唯一 B3 读消费方 SummaryService）。
+builder.Services.AddScoped<EfReportNameLookup>();
+builder.Services.AddScoped<IReportNameLookup>(sp => sp.GetRequiredService<EfReportNameLookup>());
 builder.Services.AddScoped<SummaryService>();
 builder.Services.AddScoped<ContractService>();
 builder.Services.AddScoped<SampleReceiptService>();
 builder.Services.AddScoped<SampleService>();
 builder.Services.AddScoped<TestRecordService>();
 builder.Services.AddScoped<ReportFlowService>();
-builder.Services.AddScoped<DictionaryService>();
-builder.Services.AddScoped<JunctionService>();
-builder.Services.AddScoped<CatalogService>();
-builder.Services.AddScoped<CalculationMethodService>();
-builder.Services.AddScoped<TechnicalRequirementService>();
 
 var app = builder.Build();
 

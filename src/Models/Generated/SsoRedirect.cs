@@ -50,8 +50,4 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
-
-    /// <summary>
-    /// 标准↔参数关联行（该标准下定义的参数）
-    /// </summary>
 }

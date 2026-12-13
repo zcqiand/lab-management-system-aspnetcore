@@ -57,4 +57,8 @@ namespace Lab.AspNetCore.Controllers.Generated
         }
 
     }
+
+    /// <summary>
+    /// 检测委托合同（M02 委托登记主实体）
+    /// </summary>
 }

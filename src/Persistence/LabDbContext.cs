@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Runtime.Serialization;
 using Lab.AspNetCore.Controllers.Generated;
+using Lab.AspNetCore.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -32,31 +33,10 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
     public DbSet<Sample> Samples => Set<Sample>();
     public DbSet<TestRecord> TestRecords => Set<TestRecord>();
 
-    // B2 码表 + 规则/技术要求
-    public DbSet<InspectionBrand> InspectionBrands => Set<InspectionBrand>();
-    public DbSet<InspectionModel> InspectionModels => Set<InspectionModel>();
-    public DbSet<InspectionSpec> InspectionSpecs => Set<InspectionSpec>();
-    public DbSet<InspectionGrade> InspectionGrades => Set<InspectionGrade>();
-    public DbSet<CalculationMethod> CalculationMethods => Set<CalculationMethod>();
-    public DbSet<TechnicalRequirement> TechnicalRequirements => Set<TechnicalRequirement>();
-
-    // B5 字典 + B6 objects
-    public DbSet<InspectionSpecialty> InspectionSpecialties => Set<InspectionSpecialty>();
-    public DbSet<InspectionObject> InspectionObjects => Set<InspectionObject>();
-    public DbSet<InspectionParameter> InspectionParameters => Set<InspectionParameter>();
-    public DbSet<InspectionStandard> InspectionStandards => Set<InspectionStandard>();
-    public DbSet<InspectionReportName> InspectionReportNames => Set<InspectionReportName>();
-    public DbSet<ParamInterface> ParamInterfaces => Set<ParamInterface>();
-
-    // B6 八组 junction
-    public DbSet<SpecialtyObjectLink> SpecialtyObjectLinks => Set<SpecialtyObjectLink>();
-    public DbSet<ObjectParameterLink> ObjectParameterLinks => Set<ObjectParameterLink>();
-    public DbSet<ObjectStandardLink> ObjectStandardLinks => Set<ObjectStandardLink>();
-    public DbSet<StandardParameterLink> StandardParameterLinks => Set<StandardParameterLink>();
-    public DbSet<ObjectReportNameLink> ObjectReportNameLinks => Set<ObjectReportNameLink>();
-    public DbSet<ReportNameStandardLink> ReportNameStandardLinks => Set<ReportNameStandardLink>();
-    public DbSet<ReportNameParameterLink> ReportNameParameterLinks => Set<ReportNameParameterLink>();
-    public DbSet<ParamInterfaceLink> ParamInterfaceLinks => Set<ParamInterfaceLink>();
+    // REQ-2026-044 批②（ADR-0061）：M06/M04 面摘除——B2/B5/B6 全部实体与映射
+    // 随 route 面退役（表本体仍归 rules 域，本仓不再读写）；唯 summary 材料映射
+    // 保留 report-names 窄读行（IReportNameLookup/EfReportNameLookup）。
+    public DbSet<ReportNameRow> ReportNameRows => Set<ReportNameRow>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -106,159 +86,11 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
             e.Ignore(x => x.AdditionalProperties);
         });
 
-        // === B2 四码表（同构）+ 规则 + 技术要求 ===
-        CatalogEntity(b.Entity<InspectionBrand>(), "inspection_brands");
-        CatalogEntity(b.Entity<InspectionModel>(), "inspection_models");
-        CatalogEntity(b.Entity<InspectionSpec>(), "inspection_specs");
-        CatalogEntity(b.Entity<InspectionGrade>(), "inspection_grades");
-
-        b.Entity<CalculationMethod>(e =>
-        {
-            e.ToTable("inspection_calculation_methods");
-            // V018（2026-11-14 批H）：PK 补 standard 维度（镜像 shared schema.ts 三键 PK
-            // inspection_calculation_rules_pkey）——同参跨标准行不再互吞。
-            e.HasKey(x => new
-            {
-                x.InspectionObjectCode,
-                x.InspectionParameterCode,
-                x.TestingStandardCode
-            });
-            e.Property(x => x.AlgorithmType).HasConversion(Wire<CalculationAlgorithmType>());
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<TechnicalRequirement>(e =>
-        {
-            e.ToTable("inspection_technical_requirements");
-            // V020（账 11 收链镜像，shared 0010_red_surge）+ 0016（conditions 升 PK 第 4 键）：
-            // PK 共 9 列——三业务键 + conditions + 变体族 brand/model/spec/grade/sieve
-            // （'' 哨兵=不限维度，镜像 SSOT）。变体列与 conditions 映射为非空 string
-            // （EF required），写侧 null 归一 '' 见 MethodAndRequirementService.Create；
-            // PK 列不可经 update 改（同批摘 patch 面）。
-            // tenant_id 已摘（2026-11-09 人裁 tech_req 归全局共享，DB 无列，账 11 收链）——
-            // 契约面随后同步摘 TenantId（shared 141 commit regen），EF 侧无需 Ignore。
-            e.HasKey(x => new
-            {
-                x.InspectionObjectCode,
-                x.InspectionParameterCode,
-                x.JudgmentStandardCode,
-                x.Conditions,
-                x.Brand,
-                x.Model,
-                x.Spec,
-                x.Grade,
-                x.Sieve
-            });
-            e.Property(x => x.ValueType).HasConversion(Wire<RequirementValueType>());
-            e.Property(x => x.Comparison).HasConversion(Wire<RequirementComparison>());
-            e.Property(x => x.JudgmentMode).HasConversion(Wire<RequirementJudgmentMode>());
-            e.Property(x => x.VerificationStatus).HasConversion(Wire<RequirementVerificationStatus>());
-            e.Ignore(x => x.AdditionalProperties);
-        });
-
-        // === B5 字典 + B6 objects（平台级，无 tenant） ===
-        b.Entity<InspectionSpecialty>(e =>
-        {
-            e.ToTable("inspection_specialties");
-            e.HasKey(x => x.Code);
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<InspectionObject>(e =>
-        {
-            e.ToTable("inspection_objects");
-            e.HasKey(x => x.Code);
-            // inspectionSpecialtyCode 仅契约面挂账（DTO 有、schema.ts/DB 无此列）——
-            // 专项关系真源是 junction 表 inspection_specialty_objects（schema.ts L312）。
-            e.Ignore(x => x.InspectionSpecialtyCode);
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<InspectionParameter>(e =>
-        {
-            e.ToTable("inspection_parameters");
-            e.HasKey(x => x.Code);
-            e.Property(x => x.SourceType).HasConversion(Wire<InspectionParameterSourceType>());
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<InspectionStandard>(e =>
-        {
-            e.ToTable("inspection_standards");
-            e.HasKey(x => x.Code);
-            e.Property(x => x.Status).HasConversion(Wire<InspectionStandardStatus>());
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<InspectionReportName>(e =>
+        // === REQ-2026-044 批②：summary 窄读行（inspection_report_names 唯一残读面） ===
+        b.Entity<ReportNameRow>(e =>
         {
             e.ToTable("inspection_report_names");
             e.HasKey(x => x.Code);
-            // ext_fields 已摘（shared 契约 regen 移除 ExtFields）——DB 列残留由 EF 忽略。
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<ParamInterface>(e =>
-        {
-            e.ToTable("inspection_param_interfaces");
-            e.HasKey(x => x.Code);
-            e.Property(x => x.Config).HasColumnType("jsonb")
-                // DB 列可空（schema.ts config jsonb 无 notNull），生成 DTO 无 NRT ? 注解
-                // → EF 按 NRT 推断成 required，NULL 行物化即 500（REQ-2026-001 live 实证）
-                .IsRequired(false);
-            e.Ignore(x => x.AdditionalProperties);
-        });
-
-        // === B6 八组 junction（PK 镜像 SQL；role 在两组 PK 里） ===
-        b.Entity<SpecialtyObjectLink>(e =>
-        {
-            e.ToTable("inspection_specialty_objects");
-            e.HasKey(x => new { x.InspectionSpecialtyCode, x.InspectionObjectCode });
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<ObjectParameterLink>(e =>
-        {
-            e.ToTable("inspection_object_parameters");
-            e.HasKey(x => new { x.InspectionObjectCode, x.InspectionParameterCode });
-            e.Property(x => x.QualificationLevel).HasConversion(Wire<QualificationLevel>());
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<ObjectStandardLink>(e =>
-        {
-            e.ToTable("inspection_object_standards");
-            e.HasKey(x => new { x.InspectionObjectCode, x.InspectionStandardCode, x.Role });
-            e.Property(x => x.Role).HasConversion(Wire<InspectionStandardRole>());
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<StandardParameterLink>(e =>
-        {
-            e.ToTable("inspection_standard_parameters");
-            e.HasKey(x => new { x.InspectionStandardCode, x.InspectionParameterCode });
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<ObjectReportNameLink>(e =>
-        {
-            e.ToTable("inspection_object_report_names");
-            e.HasKey(x => new { x.InspectionObjectCode, x.ReportNameCode });
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<ReportNameStandardLink>(e =>
-        {
-            e.ToTable("inspection_report_name_standards");
-            e.HasKey(x => new { x.ReportNameCode, x.InspectionStandardCode, x.Role });
-            e.Property(x => x.Role).HasConversion(Wire<InspectionStandardRole>());
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<ReportNameParameterLink>(e =>
-        {
-            e.ToTable("inspection_report_name_parameters");
-            e.HasKey(x => new { x.ReportNameCode, x.InspectionParameterCode });
-            e.Ignore(x => x.AdditionalProperties);
-        });
-        b.Entity<ParamInterfaceLink>(e =>
-        {
-            e.ToTable("inspection_param_interface_links");
-            // 表无 PK（2026-11-30 人批：PK 撤除改 4 列 NULLS NOT DISTINCT 唯一约束
-            // pil_scope_unique——link 的 report/standard 维度允许 NULL 重叠，2 键 HasKey
-            // 与库背离开红 LabDbContextSchemaTest）。keyless 实体不可被 tracked/Add：
-            // 写侧换原生 SQL upsert（EfDictionaryStore.SaveParamInterface，ExecuteSql
-            // 插值=参数化），读/删侧 AsNoTracking 查询与 ExecuteDelete 不受限。
-            e.HasNoKey();
-            e.Ignore(x => x.AdditionalProperties);
         });
 
         // === created_at/updated_at 全局 timestamptz 映射 ===
@@ -297,16 +129,6 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
                 }
             }
         }
-    }
-
-    private static void CatalogEntity<TEntity>(EntityTypeBuilder<TEntity> e, string table)
-        where TEntity : class
-    {
-        e.ToTable(table);
-        e.HasKey("Code"); // V004 PK=code
-        // tenant_id 已摘（2026-11-09 人裁：字典表全局共享、DB 无列）——契约面 TenantId
-        // 亦已随 shared 四码表摘键同步摘除（2026-12-13 shared 4d42191 regen），无需 Ignore。
-        e.Ignore("AdditionalProperties"); // JsonExtensionData 字典不可映射（与其余实体逐个 Ignore 同规矩）
     }
 
     // === 枚举 wire 转换器：值 = [EnumMember]（契约小写串），与 EnumMemberEnumConverter 同源 ===

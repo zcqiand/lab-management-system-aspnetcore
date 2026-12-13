@@ -1,6 +1,7 @@
 namespace Lab.AspNetCore.Tests.Services;
 
 using Lab.AspNetCore.Controllers.Generated;
+using Lab.AspNetCore.Data;
 using Lab.AspNetCore.Services;
 using Lab.AspNetCore.Tests.TestDoubles;
 using Xunit;
@@ -40,16 +41,8 @@ public class SummaryServiceTest
         return store;
     }
 
-    /// <summary>空码表字典存储（summary 材料映射测试单独灌数据，默认空表）。</summary>
-    private static InMemoryDictionaryStore DictStore(params InspectionReportName[] names)
-    {
-        var store = new InMemoryDictionaryStore();
-        foreach (var rn in names)
-        {
-            store.SaveReportName(rn);
-        }
-        return store;
-    }
+    /// <summary>空码表窄读替身（summary 材料映射测试单独灌数据，默认空表）。</summary>
+    private static InMemoryReportNameLookup DictStore(params ReportNameRow[] rows) => new(rows);
 
     // === M05.F01.I01 报告汇总 ===
 
@@ -176,8 +169,8 @@ public class SummaryServiceTest
     {
         // 码表：CAT-A summaryName 含「混凝土」→ concrete；CAT-B 含「钢筋」→ rebar
         var dict = DictStore(
-            new InspectionReportName { Code = "CAT-A", SummaryName = "混凝土及砂浆汇总" },
-            new InspectionReportName { Code = "CAT-B", SummaryName = "钢筋原材料汇总" });
+            new ReportNameRow { Code = "CAT-A", SummaryName = "混凝土及砂浆汇总" },
+            new ReportNameRow { Code = "CAT-B", SummaryName = "钢筋原材料汇总" });
         var store = new InMemoryFlowStore();
         // 2 条 CAT-A（1 pass）+ 1 条 CAT-B（pass）
         store.SaveReceipt(Receipt("R1", "CAT-A", "2026-01-10", FlowStatus.Review, result: ReceiptResult.Pass));

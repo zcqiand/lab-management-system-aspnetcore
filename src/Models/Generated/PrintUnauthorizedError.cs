@@ -53,6 +53,6 @@ namespace Lab.AspNetCore.Controllers.Generated
     }
 
     /// <summary>
-    /// 资质能力等级（项目-参数关联上标注）
+    /// 接样单检测结果
     /// </summary>
 }

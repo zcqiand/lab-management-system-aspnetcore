@@ -39,8 +39,10 @@ public class LabDbContextSchemaTest
         using var ctx = new LabDbContext(options);
         var entities = ctx.Model.GetEntityTypes().ToList();
         Assert.True(
-            entities.Count >= 24,
-            $"EF 模型只映射了 {entities.Count} 个实体（应 ≥24）——LabDbContext 缺 DbSet/映射？");
+            entities.Count >= 5,
+            $"EF 模型只映射了 {entities.Count} 个实体（应 ≥5）——LabDbContext 缺 DbSet/映射？"
+            + "（REQ-2026-044 批② ADR-0061 后 B3 四表 + report-names 窄读行 = 5；"
+            + "M06/M04 实体已随面摘除退役）");
 
         var (dbColumns, dbPrimaryKeys) = ReadDbSchema();
 

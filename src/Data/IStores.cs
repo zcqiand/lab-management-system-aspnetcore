@@ -8,48 +8,9 @@ using Lab.AspNetCore.Controllers.Generated;
 //   Persistence/Ef*Store -- EF Core + Npgsql，镜像 shared SQL（真实 FK/唯一约束生效）
 // 注意：BrandDeleted 事件 / OnBrandDeleted（V011 SET NULL 模拟）刻意不进接口 --
 // EF 模式下该语义由 DB 的 ON DELETE SET NULL 原生承担。
-
-public interface ICatalogStore
-{
-    IReadOnlyList<InspectionModel> FilterModels(string tenantId, string? objectCode, string? keyword);
-    InspectionModel? FindModel(string tenantId, string code);
-    void SaveModel(InspectionModel m);
-    bool DeleteModel(string tenantId, string code);
-
-    IReadOnlyList<InspectionSpec> FilterSpecs(string tenantId, string? objectCode, string? keyword);
-    InspectionSpec? FindSpec(string tenantId, string code);
-    void SaveSpec(InspectionSpec s);
-    bool DeleteSpec(string tenantId, string code);
-
-    IReadOnlyList<InspectionGrade> FilterGrades(string tenantId, string? objectCode, string? keyword);
-    InspectionGrade? FindGrade(string tenantId, string code);
-    void SaveGrade(InspectionGrade g);
-    bool DeleteGrade(string tenantId, string code);
-
-    IReadOnlyList<InspectionBrand> FilterBrands(string tenantId, string? objectCode, string? keyword);
-    InspectionBrand? FindBrand(string tenantId, string code);
-    void SaveBrand(InspectionBrand b);
-    bool DeleteBrand(string tenantId, string code);
-}
-
-public interface IMethodStore
-{
-    IReadOnlyList<CalculationMethod> Filter(string? objectCode, string? parameterCode);
-    CalculationMethod? Find(string objectCode, string parameterCode);
-    void Save(CalculationMethod r);
-    bool Delete(string objectCode, string parameterCode);
-}
-
-public interface IRequirementStore
-{
-    // 无 tenant 面（2026-11-09 人裁 tech_req 归全局共享，DB 无 tenant_id 列——账 11 收链）
-    IReadOnlyList<TechnicalRequirement> Filter(
-        string? objectCode, string? parameterCode, string? standardCode,
-        RequirementVerificationStatus? status);
-    TechnicalRequirement? Find(string objectCode, string parameterCode, string standardCode);
-    void Save(TechnicalRequirement t);
-    bool Delete(string objectCode, string parameterCode, string standardCode);
-}
+// REQ-2026-044 批②（ADR-0061）：M06/M04 面摘除——ICatalogStore/IMethodStore/
+// IRequirementStore/IDictionaryStore/IJunctionStore 随 route 面退役；B3 读路径
+// （summary 材料映射）收窄为 IReportNameLookup。
 
 public interface IFlowStore
 {
@@ -86,71 +47,12 @@ public interface IFlowStore
     bool DeleteRecord(string tenantId, string id);
 }
 
-public interface IDictionaryStore
+/// <summary>
+/// B3 专用窄读接口：报告名称 code → summaryName 映射（SummaryService M05.F01.I03
+/// 材料合格率用）。REQ-2026-044 批②后这是本仓对 inspection_report_names 表的
+/// 唯一读面；表本体归 rules 域（批③前端直连），本仓不再提供其 CRUD。
+/// </summary>
+public interface IReportNameLookup
 {
-    IReadOnlyList<InspectionSpecialty> FilterSpecialties(string? keyword);
-    InspectionSpecialty? FindSpecialty(string code);
-    void SaveSpecialty(InspectionSpecialty s);
-    bool DeleteSpecialty(string code);
-    bool SpecialtyExists(string code);
-
-    IReadOnlyList<InspectionParameter> FilterParameters(string? keyword, InspectionParameterSourceType? sourceType);
-    InspectionParameter? FindParameter(string code);
-    void SaveParameter(InspectionParameter p);
-    bool DeleteParameter(string code);
-
-    IReadOnlyList<InspectionStandard> FilterStandards(string? keyword, InspectionStandardStatus? status);
-    InspectionStandard? FindStandard(string code);
-    void SaveStandard(InspectionStandard s);
-    bool DeleteStandard(string code);
-
-    IReadOnlyList<InspectionReportName> FilterReportNames(string? keyword);
-    InspectionReportName? FindReportName(string code);
-    void SaveReportName(InspectionReportName r);
-    bool DeleteReportName(string code);
-
-    IReadOnlyList<ParamInterface> FilterInterfaces(string? keyword);
-    ParamInterface? FindInterface(string code);
-    void SaveInterface(ParamInterface i);
-    bool DeleteInterface(string code);
-
-    IReadOnlyList<InspectionObject> FilterObjects(string? specialtyCode, string? keyword);
-    InspectionObject? FindObject(string code);
-    void SaveObject(InspectionObject o);
-    bool DeleteObject(string code);
-}
-
-public interface IJunctionStore
-{
-    void SaveSpecialtyObject(SpecialtyObjectLink l);
-    bool DeleteSpecialtyObject(string spec, string obj);
-    IReadOnlyList<SpecialtyObjectLink> ListSpecialtyObject(string? spec);
-
-    void SaveObjectParameter(ObjectParameterLink l);
-    bool DeleteObjectParameter(string obj, string param);
-    IReadOnlyList<ObjectParameterLink> ListObjectParameter(string? obj, string? param);
-
-    void SaveObjectStandard(ObjectStandardLink l);
-    bool DeleteObjectStandard(string obj, string std, string role);
-    IReadOnlyList<ObjectStandardLink> ListObjectStandard(string? obj, InspectionStandardRole? role);
-
-    void SaveStandardParameter(StandardParameterLink l);
-    bool DeleteStandardParameter(string std, string param);
-    IReadOnlyList<StandardParameterLink> ListStandardParameter(string? std, string? param);
-
-    void SaveObjectReportName(ObjectReportNameLink l);
-    bool DeleteObjectReportName(string obj, string report);
-    IReadOnlyList<ObjectReportNameLink> ListObjectReportName(string? obj, string? report);
-
-    void SaveReportNameStandard(ReportNameStandardLink l);
-    bool DeleteReportNameStandard(string report, string std, string role);
-    IReadOnlyList<ReportNameStandardLink> ListReportNameStandard(string? report, InspectionStandardRole? role);
-
-    void SaveReportNameParameter(ReportNameParameterLink l);
-    bool DeleteReportNameParameter(string report, string param);
-    IReadOnlyList<ReportNameParameterLink> ListReportNameParameter(string? report, string? param);
-
-    void SaveParamInterface(ParamInterfaceLink l);
-    bool DeleteParamInterface(string param, string iface);
-    IReadOnlyList<ParamInterfaceLink> ListParamInterface(string? param, string? iface);
+    IReadOnlyList<ReportNameRow> List();
 }

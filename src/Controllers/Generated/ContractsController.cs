@@ -36,7 +36,7 @@ namespace Lab.AspNetCore.Controllers.Generated
         /// </remarks>
         /// <returns>The request has succeeded.</returns>
         [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/contracts")]
-        public abstract System.Threading.Tasks.Task<Response5> ListContracts([Microsoft.AspNetCore.Mvc.FromQuery] int? page, [Microsoft.AspNetCore.Mvc.FromQuery] int? pageSize, [Microsoft.AspNetCore.Mvc.FromQuery] string? keyword, [Microsoft.AspNetCore.Mvc.FromQuery] ContractStatus? status);
+        public abstract System.Threading.Tasks.Task<Response> ListContracts([Microsoft.AspNetCore.Mvc.FromQuery] int? page, [Microsoft.AspNetCore.Mvc.FromQuery] int? pageSize, [Microsoft.AspNetCore.Mvc.FromQuery] string? keyword, [Microsoft.AspNetCore.Mvc.FromQuery] ContractStatus? status);
 
         /// <returns>The request has succeeded.</returns>
         [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("api/contracts")]
