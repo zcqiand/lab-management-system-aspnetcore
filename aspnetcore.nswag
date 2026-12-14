@@ -3,7 +3,7 @@
   "defaultVariables": null,
   "documentGenerator": {
     "fromDocument": {
-      "url": "../lab-management-system-shared/generated/openapi/openapi.yaml",
+      "url": "_work/gen/openapi.yaml",
       "output": null
     }
   },
