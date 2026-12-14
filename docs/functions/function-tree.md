@@ -203,37 +203,37 @@
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M04.F06.I01 | 型号列表 | 接口 | 前端+后端 | GET /api/catalog/models：tenant + inspectionObjectCode 精确 + keyword 大小写不敏包含 code/name，排序 sortOrder,code | 已上线 |
-| M04.F06.I02 | 型号新增 | 接口 | 前端+后端 | POST /api/catalog/models | 已上线 |
-| M04.F06.I03 | 型号修改 | 接口 | 前端+后端 | PUT /api/catalog/models/{code}：PATCH 语义，未传字段保留 | 已上线 |
-| M04.F06.I04 | 型号删除 | 接口 | 前端+后端 | DELETE /api/catalog/models/{code}，miss 404 | 已上线 |
+| M04.F06.I01 | 型号列表 | 接口 | 前端+后端 | GET /api/catalog/models：tenant + inspectionObjectCode 精确 + keyword 大小写不敏包含 code/name，排序 sortOrder,code；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F06.I02 | 型号新增 | 接口 | 前端+后端 | POST /api/catalog/models；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F06.I03 | 型号修改 | 接口 | 前端+后端 | PUT /api/catalog/models/{code}：PATCH 语义，未传字段保留；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F06.I04 | 型号删除 | 接口 | 前端+后端 | DELETE /api/catalog/models/{code}，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ### M04.F07 规格维护
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M04.F07.I01 | 规格列表 | 接口 | 前端+后端 | GET /api/catalog/specs（过滤同型号） | 已上线 |
-| M04.F07.I02 | 规格新增 | 接口 | 前端+后端 | POST /api/catalog/specs | 已上线 |
-| M04.F07.I03 | 规格修改 | 接口 | 前端+后端 | PUT /api/catalog/specs/{code} | 已上线 |
-| M04.F07.I04 | 规格删除 | 接口 | 前端+后端 | DELETE /api/catalog/specs/{code} | 已上线 |
+| M04.F07.I01 | 规格列表 | 接口 | 前端+后端 | GET /api/catalog/specs（过滤同型号）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F07.I02 | 规格新增 | 接口 | 前端+后端 | POST /api/catalog/specs；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F07.I03 | 规格修改 | 接口 | 前端+后端 | PUT /api/catalog/specs/{code}；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F07.I04 | 规格删除 | 接口 | 前端+后端 | DELETE /api/catalog/specs/{code}；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ### M04.F08 等级维护
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M04.F08.I01 | 等级列表 | 接口 | 前端+后端 | GET /api/catalog/grades | 已上线 |
-| M04.F08.I02 | 等级新增 | 接口 | 前端+后端 | POST /api/catalog/grades | 已上线 |
-| M04.F08.I03 | 等级修改 | 接口 | 前端+后端 | PUT /api/catalog/grades/{code} | 已上线 |
-| M04.F08.I04 | 等级删除 | 接口 | 前端+后端 | DELETE /api/catalog/grades/{code} | 已上线 |
+| M04.F08.I01 | 等级列表 | 接口 | 前端+后端 | GET /api/catalog/grades；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F08.I02 | 等级新增 | 接口 | 前端+后端 | POST /api/catalog/grades；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F08.I03 | 等级修改 | 接口 | 前端+后端 | PUT /api/catalog/grades/{code}；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F08.I04 | 等级删除 | 接口 | 前端+后端 | DELETE /api/catalog/grades/{code}；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ### M04.F09 牌号维护
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M04.F09.I01 | 牌号列表 | 接口 | 前端+后端 | GET /api/catalog/brands | 已上线 |
-| M04.F09.I02 | 牌号新增 | 接口 | 前端+后端 | POST /api/catalog/brands | 已上线 |
-| M04.F09.I03 | 牌号修改 | 接口 | 前端+后端 | PUT /api/catalog/brands/{code} | 已上线 |
-| M04.F09.I04 | 牌号删除 | 接口 | 前端+后端 | DELETE /api/catalog/brands/{code}；被 technical_requirements 引用时 brand 列 SET NULL（V011 FK 语义） | 已上线 |
+| M04.F09.I01 | 牌号列表 | 接口 | 前端+后端 | GET /api/catalog/brands；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F09.I02 | 牌号新增 | 接口 | 前端+后端 | POST /api/catalog/brands；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F09.I03 | 牌号修改 | 接口 | 前端+后端 | PUT /api/catalog/brands/{code}；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M04.F09.I04 | 牌号删除 | 接口 | 前端+后端 | DELETE /api/catalog/brands/{code}；被 technical_requirements 引用时 brand 列 SET NULL（V011 FK 语义）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ## M05 数据统计
 
@@ -266,45 +266,45 @@
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M06.F05.I01 | 规则列表 | 接口 | 前端+后端 | GET /api/calculation-rules：objectCode/parameterCode 双过滤（平台级无 tenant） | 已上线 |
-| M06.F05.I02 | 规则详情 | 接口 | 前端+后端 | GET /api/calculation-rules/{object}/{parameter} 复合键 | 已上线 |
-| M06.F05.I03 | 规则新增 | 接口 | 前端+后端 | POST：默认 algorithmType=manual、specimenCount=1 | 已上线 |
-| M06.F05.I04 | 规则修改 | 接口 | 前端+后端 | PUT 复合键 PATCH 语义 | 已上线 |
-| M06.F05.I05 | 规则删除 | 接口 | 前端+后端 | DELETE 复合键，miss 404 | 已上线 |
+| M06.F05.I01 | 规则列表 | 接口 | 前端+后端 | GET /api/calculation-rules：objectCode/parameterCode 双过滤（平台级无 tenant）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F05.I02 | 规则详情 | 接口 | 前端+后端 | GET /api/calculation-rules/{object}/{parameter} 复合键；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F05.I03 | 规则新增 | 接口 | 前端+后端 | POST：默认 algorithmType=manual、specimenCount=1；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F05.I04 | 规则修改 | 接口 | 前端+后端 | PUT 复合键 PATCH 语义；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F05.I05 | 规则删除 | 接口 | 前端+后端 | DELETE 复合键，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ### M06.F06 技术要求
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M06.F06.I01 | 要求列表 | 接口 | 前端+后端 | GET /api/technical-requirements：object/parameter/standard + verificationStatus 四过滤 + tenant 隔离 | 已上线 |
-| M06.F06.I02 | 要求详情 | 接口 | 前端+后端 | GET 三键 (object,parameter,judgmentStandard) | 已上线 |
-| M06.F06.I03 | 要求新增 | 接口 | 前端+后端 | POST：默认 numeric/≥/manual/draft，tenant 从 token 注入 | 已上线 |
-| M06.F06.I04 | 要求修改 | 接口 | 前端+后端 | PUT 三键 PATCH 语义（含 brand/model/grade/spec 四维度） | 已上线 |
-| M06.F06.I05 | 要求删除 | 接口 | 前端+后端 | DELETE 三键，miss 404 | 已上线 |
+| M06.F06.I01 | 要求列表 | 接口 | 前端+后端 | GET /api/technical-requirements：object/parameter/standard + verificationStatus 四过滤 + tenant 隔离；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F06.I02 | 要求详情 | 接口 | 前端+后端 | GET 三键 (object,parameter,judgmentStandard)；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F06.I03 | 要求新增 | 接口 | 前端+后端 | POST：默认 numeric/≥/manual/draft，tenant 从 token 注入；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F06.I04 | 要求修改 | 接口 | 前端+后端 | PUT 三键 PATCH 语义（含 brand/model/grade/spec 四维度）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F06.I05 | 要求删除 | 接口 | 前端+后端 | DELETE 三键，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ### M06.F07 报告名称
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M06.F07.I01 | 报告名称列表 | 接口 | 前端+后端 | GET /api/report-names?keyword= | 已上线 |
-| M06.F07.I02 | 报告名称详情 | 接口 | 前端+后端 | GET /{code}：含 extFields List<ExtFieldDef> | 已上线 |
-| M06.F07.I03 | 报告名称新增 | 接口 | 前端+后端 | POST：extFields 默认 [] | 已上线 |
-| M06.F07.I04 | 报告名称修改 | 接口 | 前端+后端 | PUT PATCH | 已上线 |
-| M06.F07.I05 | 报告名称删除 | 接口 | 前端+后端 | DELETE，miss 404 | 已上线 |
-| M06.F07.I06 | 报告对象关联 | 接口 | 前端+后端 | POST /api/report-names/links/object：upsert | 已上线 |
-| M06.F07.I07 | 报告标准关联 | 接口 | 前端+后端 | POST /api/report-names/links/standard（role 在 PK） | 已上线 |
-| M06.F07.I08 | 报告参数关联 | 接口 | 前端+后端 | POST /api/report-names/links/parameter：upsert | 已上线 |
+| M06.F07.I01 | 报告名称列表 | 接口 | 前端+后端 | GET /api/report-names?keyword=；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F07.I02 | 报告名称详情 | 接口 | 前端+后端 | GET /{code}：含 extFields List<ExtFieldDef>；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F07.I03 | 报告名称新增 | 接口 | 前端+后端 | POST：extFields 默认 []；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F07.I04 | 报告名称修改 | 接口 | 前端+后端 | PUT PATCH；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F07.I05 | 报告名称删除 | 接口 | 前端+后端 | DELETE，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F07.I06 | 报告对象关联 | 接口 | 前端+后端 | POST /api/report-names/links/object：upsert；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F07.I07 | 报告标准关联 | 接口 | 前端+后端 | POST /api/report-names/links/standard（role 在 PK）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F07.I08 | 报告参数关联 | 接口 | 前端+后端 | POST /api/report-names/links/parameter：upsert；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ### M06.F08 参数界面
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M06.F08.I01 | 参数界面列表 | 接口 | 前端+后端 | GET /api/param-interfaces?keyword= | 已上线 |
-| M06.F08.I02 | 参数界面详情 | 接口 | 前端+后端 | GET /{code}：含 config Map | 已上线 |
-| M06.F08.I03 | 参数界面新增 | 接口 | 前端+后端 | POST：code/componentPath 必填，config 默认 {} | 已上线 |
-| M06.F08.I04 | 参数界面修改 | 接口 | 前端+后端 | PUT PATCH | 已上线 |
-| M06.F08.I05 | 参数界面删除 | 接口 | 前端+后端 | DELETE，miss 404 | 已上线 |
-| M06.F08.I06 | 参数界面关联 | 接口 | 前端+后端 | POST /api/param-interfaces/links：行级 config jsonb（区别于 PI.config） | 已上线 |
+| M06.F08.I01 | 参数界面列表 | 接口 | 前端+后端 | GET /api/param-interfaces?keyword=；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F08.I02 | 参数界面详情 | 接口 | 前端+后端 | GET /{code}：含 config Map；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F08.I03 | 参数界面新增 | 接口 | 前端+后端 | POST：code/componentPath 必填，config 默认 {}；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F08.I04 | 参数界面修改 | 接口 | 前端+后端 | PUT PATCH；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F08.I05 | 参数界面删除 | 接口 | 前端+后端 | DELETE，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F08.I06 | 参数界面关联 | 接口 | 前端+后端 | POST /api/param-interfaces/links：行级 config jsonb（区别于 PI.config）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 | M06.F07 | 报告名称 | InspectionReportName CRUD + extFields 模板 + 关联标准/参数 | 接口 | 已上线 |
 | M06.F08 | 参数界面 | ParamInterface 维护 + 参数↔界面 link | 接口 | 已上线 |
 
@@ -312,49 +312,49 @@
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M06.F01.I01 | 专项列表 | 接口 | 前端+后端 | GET /api/inspection/specialties?keyword=：keyword 模糊 code/name | 已上线 |
-| M06.F01.I02 | 专项详情 | 接口 | 前端+后端 | GET /api/inspection/specialties/{code}，miss 404 | 已上线 |
-| M06.F01.I03 | 专项新增 | 接口 | 前端+后端 | POST：code/officialNo/name 必填 | 已上线 |
-| M06.F01.I04 | 专项修改 | 接口 | 前端+后端 | PUT PATCH 语义 | 已上线 |
-| M06.F01.I05 | 专项标准关联 | 接口 | 前端+后端 | POST /api/inspection/links/object-standard：role 在 PK（同 code 对不同 role 两行） | 已上线 |
-| M06.F01.I06 | 专项标准解除 | 接口 | 前端+后端 | DELETE unlink，miss 404 | 已上线 |
+| M06.F01.I01 | 专项列表 | 接口 | 前端+后端 | GET /api/inspection/specialties?keyword=：keyword 模糊 code/name；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F01.I02 | 专项详情 | 接口 | 前端+后端 | GET /api/inspection/specialties/{code}，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F01.I03 | 专项新增 | 接口 | 前端+后端 | POST：code/officialNo/name 必填；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F01.I04 | 专项修改 | 接口 | 前端+后端 | PUT PATCH 语义；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F01.I05 | 专项标准关联 | 接口 | 前端+后端 | POST /api/inspection/links/object-standard：role 在 PK（同 code 对不同 role 两行）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F01.I06 | 专项标准解除 | 接口 | 前端+后端 | DELETE unlink，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ### M06.F02 检测项目
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M06.F02.I01 | 项目列表 | 接口 | 前端+后端 | GET /api/inspection/objects?inspectionSpecialtyCode=&keyword= | 已上线 |
-| M06.F02.I02 | 项目详情 | 接口 | 前端+后端 | GET /api/inspection/objects/{code}，miss 404 | 已上线 |
-| M06.F02.I03 | 项目新增 | 接口 | 前端+后端 | POST：specialty FK RESTRICT、sourceProjectNo/Name 必填 | 已上线 |
-| M06.F02.I04 | 项目修改 | 接口 | 前端+后端 | PUT PATCH 语义 | 已上线 |
-| M06.F02.I05 | 专项项目关联 | 接口 | 前端+后端 | POST /api/inspection/links/specialty-object：upsert 幂等 | 已上线 |
-| M06.F02.I06 | 专项项目解除 | 接口 | 前端+后端 | DELETE unlink，miss 404 | 已上线 |
-| M06.F02.I07 | 项目参数关联 | 接口 | 前端+后端 | POST /api/inspection/links/object-parameter：qualificationLevel 默认 QUALIFIED | 已上线 |
-| M06.F02.I08 | 项目参数解除 | 接口 | 前端+后端 | DELETE unlink，miss 404 | 已上线 |
+| M06.F02.I01 | 项目列表 | 接口 | 前端+后端 | GET /api/inspection/objects?inspectionSpecialtyCode=&keyword=；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F02.I02 | 项目详情 | 接口 | 前端+后端 | GET /api/inspection/objects/{code}，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F02.I03 | 项目新增 | 接口 | 前端+后端 | POST：specialty FK RESTRICT、sourceProjectNo/Name 必填；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F02.I04 | 项目修改 | 接口 | 前端+后端 | PUT PATCH 语义；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F02.I05 | 专项项目关联 | 接口 | 前端+后端 | POST /api/inspection/links/specialty-object：upsert 幂等；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F02.I06 | 专项项目解除 | 接口 | 前端+后端 | DELETE unlink，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F02.I07 | 项目参数关联 | 接口 | 前端+后端 | POST /api/inspection/links/object-parameter：qualificationLevel 默认 QUALIFIED；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F02.I08 | 项目参数解除 | 接口 | 前端+后端 | DELETE unlink，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ### M06.F03 检测参数
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M06.F03.I01 | 参数列表 | 接口 | 前端+后端 | GET /api/inspection/parameters?keyword=&sourceType= | 已上线 |
-| M06.F03.I02 | 参数详情 | 接口 | 前端+后端 | GET /{code}，miss 404 | 已上线 |
-| M06.F03.I03 | 参数新增 | 接口 | 前端+后端 | POST：aliases 默认 []、sourceType 默认 OFFICIAL | 已上线 |
-| M06.F03.I04 | 参数修改 | 接口 | 前端+后端 | PUT PATCH；aliases 传则整体替换 | 已上线 |
-| M06.F03.I05 | 标准参数关联 | 接口 | 前端+后端 | POST /api/inspection/links/standard-parameter：upsert | 已上线 |
-| M06.F03.I06 | 标准参数解除 | 接口 | 前端+后端 | DELETE unlink，miss 404 | 已上线 |
-| M06.F03.I07 | 参数界面解除 | 接口 | 前端+后端 | DELETE /api/param-interfaces/links unlink（参数侧视角） | 已上线 |
+| M06.F03.I01 | 参数列表 | 接口 | 前端+后端 | GET /api/inspection/parameters?keyword=&sourceType=；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F03.I02 | 参数详情 | 接口 | 前端+后端 | GET /{code}，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F03.I03 | 参数新增 | 接口 | 前端+后端 | POST：aliases 默认 []、sourceType 默认 OFFICIAL；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F03.I04 | 参数修改 | 接口 | 前端+后端 | PUT PATCH；aliases 传则整体替换；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F03.I05 | 标准参数关联 | 接口 | 前端+后端 | POST /api/inspection/links/standard-parameter：upsert；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F03.I06 | 标准参数解除 | 接口 | 前端+后端 | DELETE unlink，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F03.I07 | 参数界面解除 | 接口 | 前端+后端 | DELETE /api/param-interfaces/links unlink（参数侧视角）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ### M06.F04 检测标准
 
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
-| M06.F04.I01 | 标准列表 | 接口 | 前端+后端 | GET /api/inspection/standards?keyword=&status= | 已上线 |
-| M06.F04.I02 | 标准详情 | 接口 | 前端+后端 | GET /{code}，miss 404 | 已上线 |
-| M06.F04.I03 | 标准新增 | 接口 | 前端+后端 | POST：status 默认 ACTIVE | 已上线 |
-| M06.F04.I04 | 标准修改 | 接口 | 前端+后端 | PUT PATCH（含 active/superseded/draft 状态迁移） | 已上线 |
-| M06.F04.I05 | 报告对象解除 | 接口 | 前端+后端 | DELETE /api/report-names/links/object unlink（标准侧视角） | 已上线 |
-| M06.F04.I06 | 报告参数解除 | 接口 | 前端+后端 | DELETE /api/report-names/links/parameter unlink（标准侧视角） | 已上线 |
-| M06.F04.I07 | 报告标准解除 | 接口 | 前端+后端 | DELETE /api/report-names/links/standard unlink（role 在 PK） | 已上线 |
+| M06.F04.I01 | 标准列表 | 接口 | 前端+后端 | GET /api/inspection/standards?keyword=&status=；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F04.I02 | 标准详情 | 接口 | 前端+后端 | GET /{code}，miss 404；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F04.I03 | 标准新增 | 接口 | 前端+后端 | POST：status 默认 ACTIVE；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F04.I04 | 标准修改 | 接口 | 前端+后端 | PUT PATCH（含 active/superseded/draft 状态迁移）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F04.I05 | 报告对象解除 | 接口 | 前端+后端 | DELETE /api/report-names/links/object unlink（标准侧视角）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F04.I06 | 报告参数解除 | 接口 | 前端+后端 | DELETE /api/report-names/links/parameter unlink（标准侧视角）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
+| M06.F04.I07 | 报告标准解除 | 接口 | 前端+后端 | DELETE /api/report-names/links/standard unlink（role 在 PK）；2026-12-14 标记 已废弃（ADR-0061 人裁：M06/M04 收敛 rules 仓，REQ-2026-044 批② 本仓 route 面摘除，前端直连 rules） | 已废弃 |
 
 ---
 

@@ -1,8 +1,9 @@
 {
   "schema": 1,
   "project": "lab-management-system-aspnetcore",
-  "current_task": "共享契约漂移追补批收官（2026-12-07，19ec2af + dd716a3，gate L0-L5 exit 0）",
+  "current_task": "REQ-2026-044 批② 树镜像 descope 落盘收口",
   "done": [
+    "批② 树镜像 descope 68 行落盘（byte-equal 验讫）",
     "fix(shared-drift) 19ec2af：gen-shared 刷 a13c54d（0013 参数摘 4 列/V019 calc 摘 reportNameCode/Print*+Calc* 生成物首入）+ LabDbContext 三镜像（Aliases jsonb 摘/TR PK 8→9 列 0016/ParamInterfaceLink HasNoKey）+ SaveParamInterface keyless 原生 SQL upsert + EfRequirementStore 9 键 Find/Save/Delete + 服务面 PK 列摘 patch（calc testingStandardCode/TR conditions+五变体）",
     "chore(cors) dd716a3：.env.production 补 lab-angular prod origin（本仓 gitignored，空标记 commit 记录）",
     "gate L0-L5 exit 0（224/224）；2026-11-24 T6 挂起已随本批消解（patch-generated.py 无需人批，gen-shared 正门直通）"
@@ -22,6 +23,6 @@
     "phase lock：写测试后出红须 gate --only L4 真红证据 + phase --to green；证据须晚于入红时刻（改完测试全绿会卡证据，先留红再修）"
   ],
   "active_branch": "master",
-  "last_session_at": "2026-12-07",
+  "last_session_at": "2026-12-14",
   "last_session_summary": "漂移追补批：19ec2af（drift 40 文件）+ dd716a3（CORS 空标记），T6 挂起一并消解，全绿"
 }
