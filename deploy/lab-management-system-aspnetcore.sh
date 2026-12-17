@@ -111,6 +111,30 @@ if ! grep -q '^JWT_SIGNING_KEY=' "$BASE/aspnetcore.env"; then
   echo "ERROR: $BASE/aspnetcore.env has no JWT_SIGNING_KEY line (old key Lab__Jwt__Secret? see migration note above)" >&2
   exit 1
 fi
+
+# 【JWT_SIGNING_KEY 双源 reconcile（2026-12-17 prod rules 401 事故扩散面收口）】
+# 家族契约：JWT 签名密钥全家族单值，真源 = nextjs lab.env（rules v0.1.6 / print
+# 首航同款 by-construction）。本仓是 lab-vue prod 的登录签发方（.env.production
+# VITE_API_BASE_URL=https://lab-aspnetcore.xiangru.uk），签发密钥若与家族真源
+# 不同值，vue 持本仓 token 浏览器直连 rules（REQ-2026-044 批②）验签必 401
+# —— rules 2026-12-16 已修为跟随 nextjs lab.env，但跟漏了本仓这个真签发方。
+# 修法（rules 同款）：每次 deploy 强制读 nextjs lab.env 真值改写本仓 env-file
+# （容器随后重建即生效；改值后本仓签发的历史 token 全失效，用户重登一次）。
+# nextjs lab.env 缺失 = fail fast，禁猜测兜底（ADR-0019）。
+NEXTJS_LAB_ENV=/home/deploy/lab-management-system-nextjs/lab.env
+if [ ! -f "$NEXTJS_LAB_ENV" ] || ! grep -q '^LAB_JWT_SECRET=..*' "$NEXTJS_LAB_ENV"; then
+  echo "ERROR: $NEXTJS_LAB_ENV missing or has no LAB_JWT_SECRET line (家族签发真源; reconcile 禁兜底)" >&2
+  exit 1
+fi
+NEXTJS_JWT_SECRET=$(grep '^LAB_JWT_SECRET=' "$NEXTJS_LAB_ENV" | head -1 | cut -d= -f2-)
+LOCAL_JWT_SECRET=$(grep '^JWT_SIGNING_KEY=' "$BASE/aspnetcore.env" | head -1 | cut -d= -f2-)
+if [ "$LOCAL_JWT_SECRET" != "$NEXTJS_JWT_SECRET" ]; then
+  echo "→ reconcile JWT_SIGNING_KEY: aspnetcore.env → nextjs lab.env 真值（签发/验签同源 by construction）"
+  umask 077
+  sed -i "s#^JWT_SIGNING_KEY=.*#JWT_SIGNING_KEY=${NEXTJS_JWT_SECRET}#" "$BASE/aspnetcore.env"
+else
+  echo "→ JWT_SIGNING_KEY 已与 nextjs lab.env 同值（reconcile no-op）"
+fi
 # v0.1.9: SSO 配置校验 + 2026-08-28 key 对齐迁移(append-if-missing 到
 # .env.production 全集;key 集合契约由 suite L0.5 check_deploy_parity 锁死)。
 # secret 类缺了 fail-fast 不再 WARNING 降级 —— 静默降级在 prod 是事故不是兜底。

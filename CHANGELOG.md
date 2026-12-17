@@ -5,7 +5,8 @@
 
 ## [Unreleased]
 
-- chore(gen-shared): M06/M04 drop 过滤接入（REQ-2026-044 批④ ADR-0062 SSOT 回归 shared，2026-12-14）——shared 6b5b6a4 全量 spec 复活 M06/M04 面，本仓 gen 源改经家族单一 filter（shared scripts/codegen/filter-openapi.py --drop-tags 8 tag）裁回批②摘面形状，gen 面零 diff 维持（nswag input 换 `_work/gen/openapi.yaml` 过滤产物）。gate L0-L5 全绿（126 测试）。兄弟仓同步：8 后端栈同形状同批，swift/android/harmonyos 不进过滤波。
+- fix(deploy): **JWT_SIGNING_KEY 双源 reconcile——强制跟随 nextjs lab.env 真值（2026-12-17 prod rules 401 事故扩散面收口）**——本仓是 lab-vue prod 登录签发方（vue .env.production VITE_API_BASE_URL=https://lab-aspnetcore.xiangru.uk），签发密钥与家族真源（nextjs lab.env）是两个独立随机值，vue 持本仓 token 浏览器直连 rules（REQ-2026-044 批②）验签必 401；rules v0.1.6 已修为跟随 nextjs lab.env 但跟漏了本仓真签发方。修法 = rules v0.1.6 同款 reconcile 块（每次 deploy 读 nextjs lab.env 改写 aspnetcore.env JWT_SIGNING_KEY，缺失 fail-fast；改值后历史 token 失效，用户重登一次）。活体验证：修复后 aspnetcore 新签 token 直连 rules 200。兄弟仓同步：lab-springboot（react 签发方）同形状同批；其余后端仓签发密钥与家族真源的潜在分叉为后续批次候选（现无浏览器直连消费面）。
+- chore(gen-shared): M06/M04 drop 过滤接入（REQ-2026-044 批④ ADR-0062 SSOT 回归 shared，2026-12-14）——shared 6b5b6a4 working tree 真源=工作区，本仓 gen 源改经家族单一 filter（shared scripts/codegen 批④ ADR-0062 SSOT 回归 shared 全量 spec）裁回批②摘面形状，gen 面零 diff 维持（nswag input 换 `_work/gen/openapi.yaml` 过滤产物）。gate L0-L5 全绿（126 测试）。兄弟仓同步：8 后端栈同形状同批，swift/android/harmonyos 不进过滤波。
 - docs(tree): **树镜像 descope——M06 F01-F10 + M04 F06-F09 68 镜像行翻已废弃（REQ-2026-044 批② sibling 同步批，ADR-0061 人裁凭证，2026-12-14）**——确定性变换脚本产 candidate+patch 文摘（suite _work/descope-transform.py），模型只做转录式小步 Edit（每段提案→--approve→单次 Edit，禁整文件单发 Write），byte-equal 终验；本仓措辞：route 面摘除，前端直连 rules。
 - feat(contract)!: **REQ-2026-044 批②（ADR-0061 人裁 2026-12-13）：M06/M04 接口面摘除——检测能力/基础数据全域收敛 rules 仓**——
   shared openapi 摘面（M06 F01-F10 + M04 F06-F09 route 全撤，omit-unreachable-types 剪掉
