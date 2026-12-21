@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 
+- chore(env): **LAB_CORS_ALLOWED_ORIGINS dev 白名单补 `http://localhost:5212`（lab-angular dev origin）**——截图审核批① CORS 家族同步波：lab-nextjs 3fb29d2 前置件先行，本笔按 L0.5 家族 synced key 同值契约回放六后端仓（example+local）；production 侧 `https://lab-angular.xiangru.uk` 早已在列，本笔仅 dev 面。兄弟仓同步清单：fastapi/go/kotlin/rails/springboot 同批（nextjs 已先行）。
 - ci(contract-baseline): 新增 contract-baseline job——本仓 vs lab-nextjs 基准一致性比对前置（REQ-2026-046 双闸之二，2026-12-15 人裁）——形状照 lab-laravel 正典（64e6822）机械换参：七服基座（saas IdP :5101 / lab-nextjs :5201 oracle / lab-rules :5214 真服 / 本仓 :5204），CT 全量 CONTRACT_TARGETS=nextjs,aspnetcore；deploy.needs 扩双闸 [test, contract-baseline]；本仓起服 DATABASE_URL 用 Npgsql keyword 形状（起服步显式覆盖，job 级 URI 串留给 nextjs/rules/migrate 链）。
 
 - fix(deploy): **JWT_SIGNING_KEY 双源 reconcile——强制跟随 nextjs lab.env 真值（2026-12-17 prod rules 401 事故扩散面收口）**——本仓是 lab-vue prod 登录签发方（vue .env.production VITE_API_BASE_URL=https://lab-aspnetcore.xiangru.uk），签发密钥与家族真源（nextjs lab.env）是两个独立随机值，vue 持本仓 token 浏览器直连 rules（REQ-2026-044 批②）验签必 401；rules v0.1.6 已修为跟随 nextjs lab.env 但跟漏了本仓真签发方。修法 = rules v0.1.6 同款 reconcile 块（每次 deploy 读 nextjs lab.env 改写 aspnetcore.env JWT_SIGNING_KEY，缺失 fail-fast；改值后历史 token 失效，用户重登一次）。活体验证：修复后 aspnetcore 新签 token 直连 rules 200。兄弟仓同步：lab-springboot（react 签发方）同形状同批；其余后端仓签发密钥与家族真源的潜在分叉为后续批次候选（现无浏览器直连消费面）。
