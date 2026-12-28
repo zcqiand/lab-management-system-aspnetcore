@@ -336,8 +336,10 @@ public sealed class AuthService
     /// 动态菜单：SSO/refresh/密码登录时缓存的 saas 快照。miss（快照过期/拉取失败/重启）抛
     /// MenusUnavailableException（Program.cs 映射 503）-- 2026-08-27 起 demo 兜底删除，
     /// 假树不再下发；前端 useBackendMenus 失败回退静态菜单。
+    /// B 案镜像波（2026-12-29）：快照双树，appCode 选键（Accept-Language → AppCodeForLocale，
+    /// 见 AuthController）；键缺失如实 503，不跨键 fallback。
     /// </summary>
-    public List<MenuNode> Menus(IReadOnlyDictionary<string, object>? claims)
+    public List<MenuNode> Menus(IReadOnlyDictionary<string, object>? claims, string appCode)
     {
         var sub = claims?.GetValueOrDefault("sub")?.ToString();
         if (sub is null)
@@ -349,7 +351,7 @@ public sealed class AuthService
         // miss 时主动用 IUserDirectory 持久化的 saas refresh_token 走 saas /token refresh,
         // 拿新 saas access_token 调 saas /me/menus 填 cache。单实例 OK,多实例部署
         // 需要把 saas refresh_token 持久化到 DB / Redis (Phase 6+ follow-up)。
-        var cached = _menuCache.Get(sub);
+        var cached = _menuCache.Get(sub, appCode);
         if (cached is not null) return cached;
         var saasRefresh = _directory.GetSaasRefreshToken(sub);
         if (string.IsNullOrEmpty(saasRefresh))
@@ -365,7 +367,7 @@ public sealed class AuthService
             // 把 stored token 烧掉，后续所有 reload/refresh 永久 INVALID_GRANT。
             _directory.SetSaasRefreshToken(sub, t.RefreshToken ?? saasRefresh);
             CacheMenus(sub, t.AccessToken);
-            return _menuCache.Get(sub)
+            return _menuCache.Get(sub, appCode)
                 ?? throw new MenusUnavailableException(
                     $"menu snapshot unavailable for user {sub} (post-refresh still empty)");
         }
@@ -531,20 +533,25 @@ public sealed class AuthService
             ? p.TenantKey
             : saasTenantId;
 
-    /// <summary>lab 家族在 saas 注册的 appCode（seeds apps.json）。</summary>
-    internal const string LabAppCode = "lab-management";
-
     /// <summary>
     /// 拉菜单进快照缓存。失败只 warn 不抛 -- 菜单不可用不应阻塞登录主流程
     /// （miss 时 Menus() 503 由前端兜底），下次 refresh 重试。
+    /// B 案镜像波（2026-12-29，正典=lab-nextjs cacheMenuSnapshot）：一次无参全量拉
+    /// saas /me/menus，双键落缓存；saas map 缺键如实存空树，不跨键 fallback。
     /// </summary>
     private void CacheMenus(string? userId, string? saasAccessToken)
     {
         if (userId is null || saasAccessToken is null) return;
         try
         {
-            var snapshot = _saasMe.ListMyMenusAsync(saasAccessToken, LabAppCode).GetAwaiter().GetResult();
-            _menuCache.Put(userId, snapshot.Select(MapSaasMenu).ToList());
+            var full = _saasMe.ListMyMenusMapAsync(saasAccessToken).GetAwaiter().GetResult();
+            var byAppCode = new Dictionary<string, List<MenuNode>>();
+            foreach (var key in new[] { MenuSnapshotCache.LabAppCode, MenuSnapshotCache.LabAppCodeEn })
+            {
+                var tree = full.TryGetValue(key, out var list) ? list : new List<SaasMenuNode>();
+                byAppCode[key] = tree.Select(MapSaasMenu).ToList();
+            }
+            _menuCache.Put(userId, byAppCode);
         }
         catch (Exception e)
         {

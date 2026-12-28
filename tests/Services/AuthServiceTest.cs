@@ -349,7 +349,7 @@ public class AuthServiceTest
             Microsoft.Extensions.Options.Options.Create(Opts));
         var claims = new Dictionary<string, object> { ["sub"] = sso.User.Id };
         // reload 成功 = 没抛 MenusUnavailableException（且内部已存回新 refresh token）
-        var menus = svcB.Menus(claims);
+        var menus = svcB.Menus(claims, MenuSnapshotCache.LabAppCode);
         Assert.NotNull(menus);
         // reload 后 refresh 链仍可用（stored token 未被烧掉）
         var refreshed = svcB.Refresh(new RefreshTokenRequest { RefreshToken = sso.RefreshToken });
@@ -387,7 +387,7 @@ public class AuthServiceTest
         // 2026-08-27 起 demo 兜底删除：无 saas 快照（快照过期/拉取失败/重启）->
         // MenusUnavailableException（Program.cs 映射 503），前端回退静态菜单
         var claims = new Dictionary<string, object> { ["sub"] = "USER-A" };
-        Assert.Throws<MenusUnavailableException>(() => _service.Menus(claims));
+        Assert.Throws<MenusUnavailableException>(() => _service.Menus(claims, MenuSnapshotCache.LabAppCode));
     }
 
     [Fact]
@@ -400,7 +400,78 @@ public class AuthServiceTest
         Assert.Equal("USER-A", res.User.Id);
         // login 副作用：快照已写入 -> Menus() 命中（空树也算命中，不 503）
         var claims = new Dictionary<string, object> { ["sub"] = res.User.Id };
-        Assert.Empty(_service.Menus(claims));
+        Assert.Empty(_service.Menus(claims, MenuSnapshotCache.LabAppCode));
+    }
+
+    // === B 案镜像波（2026-12-29，正典=lab-nextjs menu-snapshot.ts）：双树 + 选键 ===
+
+    [Fact]
+    [Trait("Fn", "M01.F04.I01")]
+    public void Menus_appCodeEn_returnsEnSubtree()
+    {
+        var svc = new AuthService(
+            new ConfigUserDirectory(),
+            new LabJwtSigner(Secret, "lab-test", 3600, 604800),
+            new NoopSaasAuthClient(),
+            new EnMenusMeClient(),
+            new StateCookieManager(Secret),
+            Microsoft.Extensions.Options.Options.Create(Opts));
+        svc.Login(new LoginRequest { Username = "alice", Password = "dev123456" });
+
+        var en = svc.Menus(new Dictionary<string, object> { ["sub"] = "USER-A" }, MenuSnapshotCache.LabAppCodeEn);
+
+        Assert.Single(en);
+        Assert.Equal("dashboard-en", en[0].Id);
+    }
+
+    [Fact]
+    [Trait("Fn", "M01.F04.I01")]
+    public void Menus_appCodeMissingInSnapshot_throws503_notCrossKeyFallback()
+    {
+        // B 案：快照存在但键缺失（en 孪生未灌）→ 如实 503，绝不回退 base 树
+        // （镜像 springboot 正典：直塞缓存只灌 base 键，不 login —— 503 走 reload 链）
+        var cache = new MenuSnapshotCache();
+        cache.Put(
+            "USER-A",
+            new Dictionary<string, List<MenuNode>>
+            {
+                [MenuSnapshotCache.LabAppCode] = new() { new MenuNode { Id = "m-lab-dash", Label = "总览" } },
+            });
+        var svc = new AuthService(
+            new ConfigUserDirectory(),
+            new LabJwtSigner(Secret, "lab-test", 3600, 604800),
+            new NoopSaasAuthClient(),
+            new BaseOnlyMenusMeClient(),
+            new StateCookieManager(Secret),
+            Microsoft.Extensions.Options.Options.Create(Opts),
+            cache);
+
+        Assert.Throws<MenusUnavailableException>(
+            () => svc.Menus(new Dictionary<string, object> { ["sub"] = "USER-A" }, MenuSnapshotCache.LabAppCodeEn));
+    }
+
+    [Fact]
+    [Trait("Fn", "M01.F04.I01")]
+    public void CacheMenus_fillsBothAppCodeKeys_missingSaasKeyStaysEmpty()
+    {
+        // 一次 saas /me/menus 全量拉取（无 appCode 参数），双键落缓存；
+        // saas map 缺键如实存空树。验证：base 键命中 zh 树、en 键命中 en 树。
+        var svc = new AuthService(
+            new ConfigUserDirectory(),
+            new LabJwtSigner(Secret, "lab-test", 3600, 604800),
+            new NoopSaasAuthClient(),
+            new EnMenusMeClient(),
+            new StateCookieManager(Secret),
+            Microsoft.Extensions.Options.Options.Create(Opts));
+        svc.Login(new LoginRequest { Username = "alice", Password = "dev123456" });
+
+        var zh = svc.Menus(new Dictionary<string, object> { ["sub"] = "USER-A" }, MenuSnapshotCache.LabAppCode);
+        var en = svc.Menus(new Dictionary<string, object> { ["sub"] = "USER-A" }, MenuSnapshotCache.LabAppCodeEn);
+
+        Assert.Single(zh);
+        Assert.Equal("dashboard-zh", zh[0].Id);
+        Assert.Single(en);
+        Assert.Equal("dashboard-en", en[0].Id);
     }
 
     [Fact]
@@ -553,7 +624,7 @@ public class AuthServiceTest
         Assert.Equal("00000000-0000-0000-0000-000000000001", res.Tenants[0].Code);
     }
 
-    /// <summary>saas /admin/tenants 恒 5xx 的 stub（其余端点委托 Noop 种子；NoopSaasMeClient 是 sealed，走组合）。</summary>
+    /// <summary>saas /admin/tenants 恒 5xx 的 stub（其余端点委托 Noop 种子；走组合）。</summary>
     private sealed class DegradedSaasMeClient : ISaasMeClient
     {
         private readonly NoopSaasMeClient _inner = new();
@@ -567,8 +638,34 @@ public class AuthServiceTest
         public Task<List<SaasMenuNode>> ListMyMenusAsync(string saasAccessToken, string appCode, CancellationToken ct = default) =>
             _inner.ListMyMenusAsync(saasAccessToken, appCode, ct);
 
+        public Task<Dictionary<string, List<SaasMenuNode>>> ListMyMenusMapAsync(string saasAccessToken, CancellationToken ct = default) =>
+            _inner.ListMyMenusMapAsync(saasAccessToken, ct);
+
         public Task<List<SaasPlatformTenant>> ListPlatformTenantsAsync(string saasAccessToken, CancellationToken ct = default) =>
             throw new System.Net.Http.HttpRequestException("saas /admin/tenants 5xx");
+    }
+
+    /// <summary>B 案镜像波 stub：一次全量拉取产 base+en 双键树（模拟 saas 语言租户已建）。</summary>
+    private class EnMenusMeClient : NoopSaasMeClient
+    {
+        public override Task<Dictionary<string, List<SaasMenuNode>>> ListMyMenusMapAsync(
+            string saasAccessToken, CancellationToken ct = default) =>
+            Task.FromResult(new Dictionary<string, List<SaasMenuNode>>
+            {
+                [MenuSnapshotCache.LabAppCode] = new() { new SaasMenuNode { Id = "dashboard-zh", Name = "总览" } },
+                [MenuSnapshotCache.LabAppCodeEn] = new() { new SaasMenuNode { Id = "dashboard-en", Name = "Dashboard" } },
+            });
+    }
+
+    /// <summary>B 案镜像波 stub：只产 base 键（模拟 saas 侧 en 语言租户未建）。</summary>
+    private class BaseOnlyMenusMeClient : NoopSaasMeClient
+    {
+        public override Task<Dictionary<string, List<SaasMenuNode>>> ListMyMenusMapAsync(
+            string saasAccessToken, CancellationToken ct = default) =>
+            Task.FromResult(new Dictionary<string, List<SaasMenuNode>>
+            {
+                [MenuSnapshotCache.LabAppCode] = new() { new SaasMenuNode { Id = "dashboard-zh", Name = "总览" } },
+            });
     }
 
     private static string DecodeB64Url(string s)

@@ -34,9 +34,12 @@ public sealed class AuthController(AuthService service) : AuthControllerBase
         Task.FromResult(_service.Me(ReadClaims()));
 
     // @entry M01.F04.I01 — 动态菜单：按当前用户/租户返回菜单树（book anchor xr-know-016）
+    // B 案镜像波（2026-12-29，正典=lab-nextjs menus route）：Accept-Language 首主子标签
+    // → AppCodeForLocale 挑键；无头/乱值回退 base 键。响应形状不变。
     [Authorize]
     public override Task<System.Collections.Generic.ICollection<MenuNode>> GetMenus() =>
-        Task.FromResult<System.Collections.Generic.ICollection<MenuNode>>(_service.Menus(ReadClaims()));
+        Task.FromResult<System.Collections.Generic.ICollection<MenuNode>>(
+            _service.Menus(ReadClaims(), MenusAppCode()));
 
     [Authorize]
     public override Task<PermissionSet> GetPermissions() =>
@@ -78,6 +81,22 @@ public sealed class AuthController(AuthService service) : AuthControllerBase
 
     private IReadOnlyDictionary<string, object> ReadClaims() =>
         User.Claims.ToDictionary(c => c.Type, c => (object)c.Value);
+
+    /// <summary>
+    /// B 案 menus 选键：Accept-Language 首主子标签（逗号切首段 → 分号截 → trim → 按 - 截
+    /// 主子标签）→ <see cref="Auth.Sso.MenuSnapshotCache.AppCodeForLocale"/>；无头/乱值回退 base 键。
+    /// </summary>
+    internal static string MenusAppCodeFrom(string? header)
+    {
+        if (string.IsNullOrWhiteSpace(header))
+        {
+            return Auth.Sso.MenuSnapshotCache.AppCodeForLocale(null);
+        }
+        var head = header.Split(',')[0].Split(';')[0].Trim();
+        return Auth.Sso.MenuSnapshotCache.AppCodeForLocale(head.Split('-')[0]);
+    }
+
+    private string MenusAppCode() => MenusAppCodeFrom(Request.Headers["Accept-Language"].ToString());
 
     private void AppendStateCookie(string cookieValue)
     {

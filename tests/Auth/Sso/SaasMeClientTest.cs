@@ -91,6 +91,8 @@ public class SaasMeClientTest
     [Trait("Fn", "M01.F04.I01")]
     public async Task ListMyMenusAsync_appCodeAsQueryString()
     {
+        // B 案镜像波（2026-12-29）：canonical 取数=一次无参全量拉整张 Record，
+        // ListMyMenusAsync 只在本地按 appCode 查表 —— 不再带 ?appCode= 出站参数。
         var handler = new StubHandler
         {
             ResponseBody = """{ "lab-management": [] }""",
@@ -101,6 +103,31 @@ public class SaasMeClientTest
         await client.ListMyMenusAsync("dev-token", "lab-management");
 
         Assert.NotNull(handler.LastRequest);
-        Assert.Equal("/api/v1/me/menus?appCode=lab-management", handler.LastRequest!.RequestUri!.PathAndQuery);
+        Assert.Equal("/api/v1/me/menus", handler.LastRequest!.RequestUri!.PathAndQuery);
+    }
+
+    [Fact]
+    [Trait("Fn", "M01.F04.I01")]
+    public async Task ListMyMenusMapAsync_returnsFullMap_bothKeys()
+    {
+        // B 案：一次调用返整张 map（base + en 双键），调用方各自落缓存；
+        // null 响应体 → 空 map（不抛）。
+        var handler = new StubHandler
+        {
+            ResponseBody = """
+            {
+              "lab-management": [ { "id": "z1", "title": "总览" } ],
+              "lab-management-en": [ { "id": "e1", "title": "Dashboard" } ]
+            }
+            """,
+        };
+        var http = new HttpClient(handler) { BaseAddress = new Uri("https://saas.example.com") };
+        var client = new HttpSaasMeClient(http, Options.Create(new LabOptions()));
+
+        var map = await client.ListMyMenusMapAsync("dev-token");
+
+        Assert.Equal(2, map.Count);
+        Assert.Equal("z1", map["lab-management"][0].Id);
+        Assert.Equal("e1", map["lab-management-en"][0].Id);
     }
 }

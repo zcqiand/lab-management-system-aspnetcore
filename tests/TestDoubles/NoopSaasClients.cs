@@ -103,6 +103,13 @@ public class NoopSaasMeClient : ISaasMeClient
         return Task.FromResult(new List<SaasMenuNode>());
     }
 
+    /// noop：全量 map 返空（B 案镜像波，2026-12-29；virtual 供测试子类覆写产双键树）
+    public virtual Task<Dictionary<string, List<SaasMenuNode>>> ListMyMenusMapAsync(
+        string saasAccessToken, CancellationToken ct = default)
+    {
+        return Task.FromResult(new Dictionary<string, List<SaasMenuNode>>());
+    }
+
     /// noop：与 saas_dev 种子同值（id -001 = ACME Corp / acme），演练 name/tenantKey 注入而非 UUID 充名。
     public virtual Task<List<SaasPlatformTenant>> ListPlatformTenantsAsync(string saasAccessToken, CancellationToken ct = default)
     {

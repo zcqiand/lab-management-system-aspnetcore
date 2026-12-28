@@ -13,6 +13,12 @@ public interface ISaasMeClient
     /// <summary>saas /me/menus?appCode=...：当前用户在指定 app 下的有效菜单树（EffectiveMenuNode）。</summary>
     Task<List<SaasMenuNode>> ListMyMenusAsync(string saasAccessToken, string appCode, CancellationToken ct = default);
     /// <summary>
+    /// B 案镜像波（2026-12-29，正典=lab-nextjs cacheMenuSnapshot）：一次无参全量拉
+    /// /api/v1/me/menus，返整张 Record&lt;appCode, 树&gt;（base + en 双键），调用方
+    /// 各自落缓存；null 响应体 → 空 map（不抛）。
+    /// </summary>
+    Task<Dictionary<string, List<SaasMenuNode>>> ListMyMenusMapAsync(string saasAccessToken, CancellationToken ct = default);
+    /// <summary>
     /// 2026-09-15 租户显示名：saas GET /api/v1/admin/tenants 平台租户列表（guard 只验 JWT——
     /// 任何登录用户可读）。memberships 契约只有 tenantId 不带名字，SSO/refresh 瞬时持
     /// accessToken 时调本方法建 tenantId→{name, tenantKey} 映射填真名（lab-nextjs 同款修复）。
@@ -113,23 +119,24 @@ public sealed class HttpSaasMeClient : ISaasMeClient
         return arr?.ToList() ?? new List<SaasTenantMembership>();
     }
 
-    public async Task<List<SaasMenuNode>> ListMyMenusAsync(string saasAccessToken, string appCode, CancellationToken ct = default)
+    public async Task<Dictionary<string, List<SaasMenuNode>>> ListMyMenusMapAsync(string saasAccessToken, CancellationToken ct = default)
     {
-        var req = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/me/menus?appCode={Uri.EscapeDataString(appCode)}");
+        var req = new HttpRequestMessage(HttpMethod.Get, "/api/v1/me/menus");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", saasAccessToken);
         var resp = await _http.SendAsync(req, ct);
         resp.EnsureSuccessStatusCode();
-        // saas /me/menus 按 shared 契约（saas-shared tsp `Record<EffectiveMenuNode[]>`）
-        // 返 `{appCode: [EffectiveMenuNode...]}` map。2026-08-27 复现 prod bug：
-        // 原实现反序列化为 `SaasMenuNode[]` 抛 JsonException → CacheMenus catch
-        // 不写快照 → Menus() miss 503。本修法：反序列化为 Dictionary，按 appCode
-        // 查表返 list；map 缺 appCode 返空（不要写零长度假数组进缓存 — 与 msw noop 一致）。
         var map = await resp.Content.ReadFromJsonAsync<Dictionary<string, List<SaasMenuNode>>>(cancellationToken: ct);
-        if (map is null || !map.TryGetValue(appCode, out var list) || list is null)
-        {
-            return new List<SaasMenuNode>();
-        }
-        return list;
+        return map ?? new Dictionary<string, List<SaasMenuNode>>();
+    }
+
+    public async Task<List<SaasMenuNode>> ListMyMenusAsync(string saasAccessToken, string appCode, CancellationToken ct = default)
+    {
+        // B 案镜像波：canonical 取数=无参全量拉整张 map，本地按 appCode 查表；
+        // map 缺 appCode 返空（不要写零长度假数组进缓存 — 与 msw noop 一致）。
+        var map = await ListMyMenusMapAsync(saasAccessToken, ct);
+        return map.TryGetValue(appCode, out var list) && list is not null
+            ? list
+            : new List<SaasMenuNode>();
     }
 
     public async Task<List<SaasPlatformTenant>> ListPlatformTenantsAsync(string saasAccessToken, CancellationToken ct = default)

@@ -8,11 +8,19 @@ using System.Collections.Concurrent;
 ///
 /// 2026-08-27 起 demo 兜底删除：miss 不再回退假树，调用方（AuthService.Menus）抛
 /// MenusUnavailableException（503），前端回退静态菜单。
+/// B 案镜像波（2026-12-29，正典=lab-nextjs menu-snapshot.ts）：快照改双树
+/// Record&lt;appCode, 树&gt;（base + en 孪生键），选键见 <see cref="AppCodeForLocale"/>。
 /// 局限（单实例部署下可接受）：进程内缓存多实例不共享；TTL 30min 后需 refresh 或重登重新填充。
 /// </summary>
 public sealed class MenuSnapshotCache
 {
-    private sealed record Snapshot(List<Controllers.Generated.MenuNode> Menus, DateTime ExpiresAt);
+    /// <summary>lab 家族在 saas 注册的 appCode（seeds apps.json）。</summary>
+    public const string LabAppCode = "lab-management";
+
+    /// <summary>B 案 en 孪生键（saas 语言租户 per-locale client）。</summary>
+    public const string LabAppCodeEn = "lab-management-en";
+
+    private sealed record Snapshot(Dictionary<string, List<Controllers.Generated.MenuNode>> MenusByAppCode, DateTime ExpiresAt);
 
     private readonly ConcurrentDictionary<string, Snapshot> _store = new();
     private readonly TimeSpan _ttl;
@@ -22,15 +30,35 @@ public sealed class MenuSnapshotCache
     /// <summary>测试用构造器（可注入短 TTL）。</summary>
     public MenuSnapshotCache(TimeSpan ttl) => _ttl = ttl;
 
-    /// <summary>写入/覆盖某用户的菜单快照。空参静默忽略。</summary>
-    public void Put(string? userId, List<Controllers.Generated.MenuNode>? menus)
+    /// <summary>
+    /// B 案选键（2026-12-29 镜像波，正典=lab-nextjs menu-snapshot.ts）：locale → 菜单 appCode
+    /// 键映射。en/en- 前缀（大小写不敏感）→ <see cref="LabAppCodeEn"/> 孪生键；其余（含
+    /// null/空串/乱值）→ <see cref="LabAppCode"/>。分工：语言租户孪生行管「有没有」（saas
+    /// 侧数据），Accept-Language 头管「取哪份」（本侧选键）——两通道互补，任一侧缺失都是如实空。
+    /// </summary>
+    public static string AppCodeForLocale(string? locale)
     {
-        if (userId is null || menus is null) return;
-        _store[userId] = new Snapshot(menus, DateTime.UtcNow + _ttl);
+        var norm = locale?.Trim().ToLowerInvariant();
+        return !string.IsNullOrEmpty(norm) && (norm == "en" || norm.StartsWith("en-"))
+            ? LabAppCodeEn
+            : LabAppCode;
     }
 
-    /// <summary>读某用户的未过期快照；miss/过期返回 null。</summary>
-    public List<Controllers.Generated.MenuNode>? Get(string? userId)
+    /// <summary>
+    /// 写入/覆盖某用户的菜单快照（B 案双树 Dictionary；调用方对 saas 缺键落空树，
+    /// 不跨键 fallback）。空参静默忽略。
+    /// </summary>
+    public void Put(string? userId, Dictionary<string, List<Controllers.Generated.MenuNode>>? menusByAppCode)
+    {
+        if (userId is null || menusByAppCode is null) return;
+        _store[userId] = new Snapshot(menusByAppCode, DateTime.UtcNow + _ttl);
+    }
+
+    /// <summary>
+    /// 读某用户的未过期快照按 appCode 取树；miss/过期/键缺失返回 null
+    /// （不跨键 fallback，调用方回退静态菜单）。
+    /// </summary>
+    public List<Controllers.Generated.MenuNode>? Get(string? userId, string appCode)
     {
         if (userId is null) return null;
         if (!_store.TryGetValue(userId, out var snap)) return null;
@@ -39,7 +67,7 @@ public sealed class MenuSnapshotCache
             _store.TryRemove(userId, out _);
             return null;
         }
-        return snap.Menus;
+        return snap.MenusByAppCode.TryGetValue(appCode, out var tree) ? tree : null;
     }
 
     /// <summary>当前缓存条目数（监控/测试用）。</summary>

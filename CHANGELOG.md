@@ -5,6 +5,16 @@
 
 ## [Unreleased]
 
+- feat(menus): **菜单 i18n B 案镜像波——快照双树 + AppCodeForLocale + Accept-Language 选键（2026-12-29，正典=lab-nextjs menu-snapshot.ts / menus route，springboot bf5cd6d 同批镜像）**——
+  `MenuSnapshotCache` 快照改双树 `Dictionary<appCode, List<MenuNode>>`（base `lab-management` + en 孪生 `lab-management-en`），
+  新增 `AppCodeForLocale`（en/en- 前缀大小写不敏感 → en 孪生键；null/空串/乱值 → base）与 `LabAppCode/LabAppCodeEn` 常量（自 AuthService 上收）；
+  `ISaasMeClient` 新增 `ListMyMenusMapAsync`（一次无参全量拉 saas /me/menus 整张 Record，ListMyMenusAsync 改本地查表委托，
+  出站不再带 ?appCode= 参数——canonical fetch 形状对齐 nextjs/springboot）；`AuthService.CacheMenus` 双键落缓存
+  （saas map 缺键如实存空树），`Menus(claims, appCode)` 选键读（键缺失如实 503 不跨键 fallback——直塞缓存镜像正典测试钉死）；
+  `AuthController.GetMenus` 读 Accept-Language 头（首主子标签：逗号切首段→分号截→trim→按 - 截主子标签）→
+  `MenusAppCodeFrom` 静态 helper（internal，可测）。响应形状不变、契约零改动（CT 同步面=0），默认无头=zh 全兼容。
+  门 L0-L5 exit 0（154 测试）。兄弟仓同步清单：rails / fastapi / laravel / django / kotlin / go 六后端同形状同批；
+  lab-react / vue / angular 三前端 Accept-Language 透传随前端批。
 - chore(gen-shared): marker 刷至 shared 16d9ee3（2026-12-28 CT SSOT §3 staleness 收账）——本批 shared i18n 种子 B 案推进的机械连带，gen 复跑生成物零 diff，仅补 marker 同步账。
 - chore(gen-shared): marker 刷至 shared ec07ab2（2026-12-22 CT SSOT §3 staleness 收账批）——批④生成面早已在库（6b5b6a4 镜像已入库，上笔只落码未刷 marker），本次 gen 全链复跑（emit→drop filter→NSwag→patch→split→drift build 自检）确认生成物零 diff，仅补 marker 同步账。CT 门 §3 落后 8 commit 红随之销案。
 - chore(env): **LAB_CORS_ALLOWED_ORIGINS dev 白名单补 `http://localhost:5212`（lab-angular dev origin）**——截图审核批① CORS 家族同步波：lab-nextjs 3fb29d2 前置件先行，本笔按 L0.5 家族 synced key 同值契约回放六后端仓（example+local）；production 侧 `https://lab-angular.xiangru.uk` 早已在列，本笔仅 dev 面。兄弟仓同步清单：fastapi/go/kotlin/rails/springboot 同批（nextjs 已先行）。
