@@ -81,6 +81,12 @@ namespace Lab.AspNetCore.Controllers.Generated
         public string Requirement { get; set; }
 
         /// <summary>
+        /// 技术要求快照五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("requirementI18n")]
+        public System.Collections.Generic.IDictionary<string, string> RequirementI18n { get; set; }
+
+        /// <summary>
         /// 实测结果快照
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("result")]

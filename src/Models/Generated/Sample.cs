@@ -67,6 +67,12 @@ namespace Lab.AspNetCore.Controllers.Generated
         public string SampleName { get; set; }
 
         /// <summary>
+        /// 样品名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sampleNameI18n")]
+        public System.Collections.Generic.IDictionary<string, string> SampleNameI18n { get; set; }
+
+        /// <summary>
         /// 型号（逻辑引用 M04 检测字典型号码表，不强制）
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("model")]
@@ -77,6 +83,12 @@ namespace Lab.AspNetCore.Controllers.Generated
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("specification")]
         public string Specification { get; set; }
+
+        /// <summary>
+        /// 规格五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("specificationI18n")]
+        public System.Collections.Generic.IDictionary<string, string> SpecificationI18n { get; set; }
 
         /// <summary>
         /// 等级（逻辑引用 M04 等级码表）
@@ -97,10 +109,22 @@ namespace Lab.AspNetCore.Controllers.Generated
         public string Manufacturer { get; set; }
 
         /// <summary>
+        /// 生产单位五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("manufacturerI18n")]
+        public System.Collections.Generic.IDictionary<string, string> ManufacturerI18n { get; set; }
+
+        /// <summary>
         /// 结构部位
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("structuralPart")]
         public string StructuralPart { get; set; }
+
+        /// <summary>
+        /// 结构部位五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("structuralPartI18n")]
+        public System.Collections.Generic.IDictionary<string, string> StructuralPartI18n { get; set; }
 
         /// <summary>
         /// 代表数量（该样品代表的工程量，如 250 m³）
@@ -109,10 +133,22 @@ namespace Lab.AspNetCore.Controllers.Generated
         public string RepresentQuantity { get; set; }
 
         /// <summary>
+        /// 代表数量五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("representQuantityI18n")]
+        public System.Collections.Generic.IDictionary<string, string> RepresentQuantityI18n { get; set; }
+
+        /// <summary>
         /// 样品数量
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sampleQuantity")]
         public string SampleQuantity { get; set; }
+
+        /// <summary>
+        /// 样品数量五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sampleQuantityI18n")]
+        public System.Collections.Generic.IDictionary<string, string> SampleQuantityI18n { get; set; }
 
         /// <summary>
         /// 批号
@@ -125,6 +161,12 @@ namespace Lab.AspNetCore.Controllers.Generated
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("supplyUnit")]
         public string SupplyUnit { get; set; }
+
+        /// <summary>
+        /// 供应单位五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("supplyUnitI18n")]
+        public System.Collections.Generic.IDictionary<string, string> SupplyUnitI18n { get; set; }
 
         /// <summary>
         /// 进场日期

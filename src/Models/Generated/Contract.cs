@@ -61,11 +61,23 @@ namespace Lab.AspNetCore.Controllers.Generated
         public string ClientUnit { get; set; }
 
         /// <summary>
+        /// 委托单位五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("clientUnitI18n")]
+        public System.Collections.Generic.IDictionary<string, string> ClientUnitI18n { get; set; }
+
+        /// <summary>
         /// 工程名称
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("projectName")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ProjectName { get; set; }
+
+        /// <summary>
+        /// 工程名称五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("projectNameI18n")]
+        public System.Collections.Generic.IDictionary<string, string> ProjectNameI18n { get; set; }
 
         /// <summary>
         /// 工程地点
@@ -74,11 +86,23 @@ namespace Lab.AspNetCore.Controllers.Generated
         public string ProjectLocation { get; set; }
 
         /// <summary>
+        /// 工程地点五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("projectLocationI18n")]
+        public System.Collections.Generic.IDictionary<string, string> ProjectLocationI18n { get; set; }
+
+        /// <summary>
         /// 施工单位
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("constructionUnit")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string ConstructionUnit { get; set; }
+
+        /// <summary>
+        /// 施工单位五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("constructionUnitI18n")]
+        public System.Collections.Generic.IDictionary<string, string> ConstructionUnitI18n { get; set; }
 
         /// <summary>
         /// 检测专项 code（逻辑引用 M06 检测专项，不强制）
@@ -93,16 +117,34 @@ namespace Lab.AspNetCore.Controllers.Generated
         public string BuildingUnit { get; set; }
 
         /// <summary>
+        /// 建设单位五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("buildingUnitI18n")]
+        public System.Collections.Generic.IDictionary<string, string> BuildingUnitI18n { get; set; }
+
+        /// <summary>
         /// 监理单位
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("supervisorUnit")]
         public string SupervisorUnit { get; set; }
 
         /// <summary>
+        /// 监理单位五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("supervisorUnitI18n")]
+        public System.Collections.Generic.IDictionary<string, string> SupervisorUnitI18n { get; set; }
+
+        /// <summary>
         /// 送样人员
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("inspectionPerson")]
         public string InspectionPerson { get; set; }
+
+        /// <summary>
+        /// 送样人员五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("inspectionPersonI18n")]
+        public System.Collections.Generic.IDictionary<string, string> InspectionPersonI18n { get; set; }
 
         /// <summary>
         /// 送样人员电话
@@ -118,11 +160,23 @@ namespace Lab.AspNetCore.Controllers.Generated
         public string WitnessUnit { get; set; }
 
         /// <summary>
+        /// 见证单位五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("witnessUnitI18n")]
+        public System.Collections.Generic.IDictionary<string, string> WitnessUnitI18n { get; set; }
+
+        /// <summary>
         /// 见证人
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("witness")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Witness { get; set; }
+
+        /// <summary>
+        /// 见证人五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("witnessI18n")]
+        public System.Collections.Generic.IDictionary<string, string> WitnessI18n { get; set; }
 
         /// <summary>
         /// 见证人电话
@@ -135,6 +189,12 @@ namespace Lab.AspNetCore.Controllers.Generated
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("contactPerson")]
         public string ContactPerson { get; set; }
+
+        /// <summary>
+        /// 联系人五语孪生（refdata-i18n ①）
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("contactPersonI18n")]
+        public System.Collections.Generic.IDictionary<string, string> ContactPersonI18n { get; set; }
 
         /// <summary>
         /// 联系电话
