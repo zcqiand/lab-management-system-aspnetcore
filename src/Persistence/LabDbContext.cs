@@ -47,6 +47,18 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
         {
             e.ToTable("contracts");
             e.HasKey(x => x.Id);
+            // refdata-i18n 孪生列（shared migration 0002）：*I18n 全 jsonb——与 Ext 同款
+            // 点状映射；列真源=库 *_i18n（schema test 规则 1 把守）
+            e.Property(x => x.ClientUnitI18n).HasColumnType("jsonb");
+            e.Property(x => x.ProjectNameI18n).HasColumnType("jsonb");
+            e.Property(x => x.ProjectLocationI18n).HasColumnType("jsonb");
+            e.Property(x => x.ConstructionUnitI18n).HasColumnType("jsonb");
+            e.Property(x => x.BuildingUnitI18n).HasColumnType("jsonb");
+            e.Property(x => x.SupervisorUnitI18n).HasColumnType("jsonb");
+            e.Property(x => x.InspectionPersonI18n).HasColumnType("jsonb");
+            e.Property(x => x.WitnessUnitI18n).HasColumnType("jsonb");
+            e.Property(x => x.WitnessI18n).HasColumnType("jsonb");
+            e.Property(x => x.ContactPersonI18n).HasColumnType("jsonb");
             e.Property(x => x.Status).HasConversion(Wire<ContractStatus>());
             e.Ignore(x => x.AdditionalProperties);
         });
@@ -69,6 +81,26 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
             e.Property(x => x.RetestMode).HasConversion(WireNullable<RetestMode>())
                 .HasDefaultValueSql("'none'");
             e.Property(x => x.IssuedAt).HasColumnType("timestamptz").HasConversion(IsoDateTime);
+            // refdata-i18n 孪生列（同上）
+            e.Property(x => x.ProjectNameI18n).HasColumnType("jsonb");
+            e.Property(x => x.ClientUnitI18n).HasColumnType("jsonb");
+            e.Property(x => x.BuildingUnitI18n).HasColumnType("jsonb");
+            e.Property(x => x.SupervisorUnitI18n).HasColumnType("jsonb");
+            e.Property(x => x.ConstructionUnitI18n).HasColumnType("jsonb");
+            e.Property(x => x.WitnessUnitI18n).HasColumnType("jsonb");
+            e.Property(x => x.SamplingLocationI18n).HasColumnType("jsonb");
+            e.Property(x => x.WitnessI18n).HasColumnType("jsonb");
+            e.Property(x => x.InspectorI18n).HasColumnType("jsonb");
+            e.Property(x => x.ReceivedByI18n).HasColumnType("jsonb");
+            e.Property(x => x.SampleSourceI18n).HasColumnType("jsonb");
+            e.Property(x => x.TestCategoryI18n).HasColumnType("jsonb");
+            e.Property(x => x.TestEnvironmentI18n).HasColumnType("jsonb");
+            e.Property(x => x.MainEquipmentI18n).HasColumnType("jsonb");
+            e.Property(x => x.TestOperatorI18n).HasColumnType("jsonb");
+            e.Property(x => x.RemarkI18n).HasColumnType("jsonb");
+            e.Property(x => x.LastSubmittedByI18n).HasColumnType("jsonb");
+            e.Property(x => x.AssigneeNameI18n).HasColumnType("jsonb");
+            e.Property(x => x.ConclusionI18n).HasColumnType("jsonb");
             e.Ignore(x => x.AdditionalProperties);
         });
         b.Entity<Sample>(e =>
@@ -76,6 +108,14 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
             e.ToTable("samples");
             e.HasKey(x => x.Id);
             e.Property(x => x.Ext).HasColumnType("jsonb");
+            // refdata-i18n 孪生列（同上）
+            e.Property(x => x.SampleNameI18n).HasColumnType("jsonb");
+            e.Property(x => x.SpecificationI18n).HasColumnType("jsonb");
+            e.Property(x => x.ManufacturerI18n).HasColumnType("jsonb");
+            e.Property(x => x.StructuralPartI18n).HasColumnType("jsonb");
+            e.Property(x => x.RepresentQuantityI18n).HasColumnType("jsonb");
+            e.Property(x => x.SampleQuantityI18n).HasColumnType("jsonb");
+            e.Property(x => x.SupplyUnitI18n).HasColumnType("jsonb");
             e.Ignore(x => x.AdditionalProperties);
         });
         b.Entity<TestRecord>(e =>
@@ -83,6 +123,7 @@ public class LabDbContext(DbContextOptions<LabDbContext> options) : DbContext(op
             e.ToTable("test_records");
             e.HasKey(x => x.Id);
             e.Property(x => x.Ext).HasColumnType("jsonb");
+            e.Property(x => x.RequirementI18n).HasColumnType("jsonb");
             e.Ignore(x => x.AdditionalProperties);
         });
 

@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 
+- fix(persistence): **\*I18n 孪生列 EF jsonb 映射——模型构建炸修复（2026-12-29，refdata-i18n ①数据孪生 Task 7 满档收敛实付）**——shared 契约 66 处 `*I18n` 孪生出参进 NSwag DTO 后，36 个 `IDictionary<string,string>` 属性无显式列型 → EF `could not be mapped` **模型构建即炸**（LabDbContextSchemaTest 等 4 组红；满档收敛 live 里 contracts GET /samples POST·PUT·DELETE /test-records 全 500）。修复=LabDbContext 四实体块 36 条点状 `HasColumnType("jsonb")`（与 Ext/JudgmentBasis 同款；string 值字典不需 EnableDynamicJson，object 值才需要）。**指纹在案：`OnModelCreating` 内 `b.Model.GetEntityTypes()` 后置循环 `SetColumnType` 不生效**（可变模型枚举看不到未显式加的 I18n 属性、校验器却能报它们——诊断在案），点状 fluent 显式映射是唯一生效形状。列真源=库 `*_i18n`（schema test 规则 1 把守）。TDD：红证 gate L4 三红+schema 红 2026-12-29T20:05 → phase --to green → 修复 → L4 145/145 全绿。兄弟仓同步清单：springboot/kotlin 等后端栈同批核查同族欠账（ ORM 遇 *I18n 无列型同炸）。
 - chore(gen-shared): **参考数据五语孪生契约扩面 regen（2026-12-29，refdata-i18n ①数据孪生 Task 7）**——shared 契约 66 处 `*I18n?: Record<string,string>` 孪生出参（十域：dictionary/catalog/report-name/param-interface/calculation-method/technical-requirement/contract/sample/sample-receipt/test-record），gen-shared regen DTO 生成区 5 文件 +225（NSwag 含 I18n 孪生），drift self-check build 过，marker 刷至 shared 0776e35。兄弟仓同步清单：springboot（同批同形状）/kotlin/android/harmonyos/swift/flutter codegen 先行同批/react/vue/angular/react-native/nextjs 前端同批。
 
 - feat(menus): **菜单 i18n B 案镜像波——快照双树 + AppCodeForLocale + Accept-Language 选键（2026-12-29，正典=lab-nextjs menu-snapshot.ts / menus route，springboot bf5cd6d 同批镜像）**——
