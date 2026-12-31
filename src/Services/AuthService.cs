@@ -537,7 +537,8 @@ public sealed class AuthService
     /// 拉菜单进快照缓存。失败只 warn 不抛 -- 菜单不可用不应阻塞登录主流程
     /// （miss 时 Menus() 503 由前端兜底），下次 refresh 重试。
     /// B 案镜像波（2026-12-29，正典=lab-nextjs cacheMenuSnapshot）：一次无参全量拉
-    /// saas /me/menus，双键落缓存；saas map 缺键如实存空树，不跨键 fallback。
+    /// saas /me/menus，六键落缓存（2026-12-31 五语补全：base + 五 per-locale 孪生键）；
+    /// saas map 缺键如实存空树，不跨键 fallback。
     /// </summary>
     private void CacheMenus(string? userId, string? saasAccessToken)
     {
@@ -546,7 +547,7 @@ public sealed class AuthService
         {
             var full = _saasMe.ListMyMenusMapAsync(saasAccessToken).GetAwaiter().GetResult();
             var byAppCode = new Dictionary<string, List<MenuNode>>();
-            foreach (var key in new[] { MenuSnapshotCache.LabAppCode, MenuSnapshotCache.LabAppCodeEn })
+            foreach (var key in new[] { MenuSnapshotCache.LabAppCode }.Concat(MenuSnapshotCache.PerLocaleAppCodes))
             {
                 var tree = full.TryGetValue(key, out var list) ? list : new List<SaasMenuNode>();
                 byAppCode[key] = tree.Select(MapSaasMenu).ToList();

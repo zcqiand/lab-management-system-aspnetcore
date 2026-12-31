@@ -20,6 +20,18 @@ public sealed class MenuSnapshotCache
     /// <summary>B 案 en 孪生键（saas 语言租户 per-locale client）。</summary>
     public const string LabAppCodeEn = "lab-management-en";
 
+    /// <summary>B 案五语补全（2026-12-31，alice-ja 空菜单实付）：saas per-locale
+    /// client 六语齐全（oauth_client seeds-i18n），原映射只接了 en 腿 → ja/tw/de/es
+    /// 用户全空菜单。新语言进家族须三处同批：saas client 注册、本清单、AppCodeForLocale。</summary>
+    public static readonly string[] PerLocaleAppCodes =
+    {
+        "lab-management-tw",
+        LabAppCodeEn,
+        "lab-management-ja",
+        "lab-management-de",
+        "lab-management-es",
+    };
+
     private sealed record Snapshot(Dictionary<string, List<Controllers.Generated.MenuNode>> MenusByAppCode, DateTime ExpiresAt);
 
     private readonly ConcurrentDictionary<string, Snapshot> _store = new();
@@ -32,16 +44,22 @@ public sealed class MenuSnapshotCache
 
     /// <summary>
     /// B 案选键（2026-12-29 镜像波，正典=lab-nextjs menu-snapshot.ts）：locale → 菜单 appCode
-    /// 键映射。en/en- 前缀（大小写不敏感）→ <see cref="LabAppCodeEn"/> 孪生键；其余（含
-    /// null/空串/乱值）→ <see cref="LabAppCode"/>。分工：语言租户孪生行管「有没有」（saas
-    /// 侧数据），Accept-Language 头管「取哪份」（本侧选键）——两通道互补，任一侧缺失都是如实空。
+    /// 键映射。五语补全（2026-12-31）：en/ja/de/es 族（含子标签，大小写不敏感）→ 对应
+    /// per-locale 孪生键；zh 族拆分 zh-TW → -tw，zh/zh-CN（默认）→ <see cref="LabAppCode"/>；
+    /// 其余（含 null/空串/乱值）→ base。入参吃全标签（"zh-TW"/"ja-JP"），调用方勿再截
+    /// 首主子标签。分工：语言租户孪生行管「有没有」（saas 侧数据），Accept-Language 头管
+    /// 「取哪份」（本侧选键）——两通道互补，任一侧缺失都是如实空。
     /// </summary>
     public static string AppCodeForLocale(string? locale)
     {
         var norm = locale?.Trim().ToLowerInvariant();
-        return !string.IsNullOrEmpty(norm) && (norm == "en" || norm.StartsWith("en-"))
-            ? LabAppCodeEn
-            : LabAppCode;
+        if (string.IsNullOrEmpty(norm)) return LabAppCode;
+        if (norm == "zh-tw" || norm.StartsWith("zh-tw-")) return "lab-management-tw";
+        foreach (var key in new[] { "en", "ja", "de", "es" })
+        {
+            if (norm == key || norm.StartsWith(key + "-")) return $"lab-management-{key}";
+        }
+        return LabAppCode;
     }
 
     /// <summary>

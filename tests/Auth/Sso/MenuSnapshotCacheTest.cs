@@ -28,12 +28,52 @@ public class MenuSnapshotCacheTest
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("zh-CN")]
-    [InlineData("ja")]
+    [InlineData("zh")]
+    [InlineData("zh-HK")]
     [InlineData("garbage")]
     [Trait("Fn", "M01.F04.I01")]
     public void AppCodeForLocale_nonEn_returnsBaseKey(string? locale)
     {
         Assert.Equal(MenuSnapshotCache.LabAppCode, MenuSnapshotCache.AppCodeForLocale(locale));
+    }
+
+    // 五语补全（2026-12-31 alice-ja 空菜单实付）：saas per-locale client 六语齐全，
+    // 原映射只接 en 腿 → ja/tw/de/es 全空菜单。新键用字面量（实现补常量前先红）。
+    [Theory]
+    [InlineData("ja")]
+    [InlineData("ja-JP")]
+    [InlineData("JA-jp")]
+    [Trait("Fn", "M01.F04.I01")]
+    public void AppCodeForLocale_jaFamily_returnsJaTwinKey(string locale)
+    {
+        Assert.Equal("lab-management-ja", MenuSnapshotCache.AppCodeForLocale(locale));
+    }
+
+    [Theory]
+    [InlineData("de")]
+    [InlineData("de-DE")]
+    [Trait("Fn", "M01.F04.I01")]
+    public void AppCodeForLocale_deFamily_returnsDeTwinKey(string locale)
+    {
+        Assert.Equal("lab-management-de", MenuSnapshotCache.AppCodeForLocale(locale));
+    }
+
+    [Theory]
+    [InlineData("es")]
+    [InlineData("es-ES")]
+    [Trait("Fn", "M01.F04.I01")]
+    public void AppCodeForLocale_esFamily_returnsEsTwinKey(string locale)
+    {
+        Assert.Equal("lab-management-es", MenuSnapshotCache.AppCodeForLocale(locale));
+    }
+
+    [Theory]
+    [InlineData("zh-TW")]
+    [InlineData("zh-tw")]
+    [Trait("Fn", "M01.F04.I01")]
+    public void AppCodeForLocale_zhTw_returnsTwTwinKey(string locale)
+    {
+        Assert.Equal("lab-management-tw", MenuSnapshotCache.AppCodeForLocale(locale));
     }
 
     // === 双树存储 ===

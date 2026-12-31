@@ -475,6 +475,30 @@ public class AuthServiceTest
     }
 
     [Fact]
+    [Trait("Fn", "M01.F04.I01")]
+    public void CacheMenus_fillsSixAppCodeKeys_jaTreeReadable_twinKeysStayEmpty()
+    {
+        // 六键存储（2026-12-31 五语补全，镜像 nextjs）：saas 只回 -ja 树（语言租户
+        // 用户形态）→ -ja 键可读，其余孪生键如实空树，不跨键 fallback。
+        var svc = new AuthService(
+            new ConfigUserDirectory(),
+            new LabJwtSigner(Secret, "lab-test", 3600, 604800),
+            new NoopSaasAuthClient(),
+            new JaOnlyMenusMeClient(),
+            new StateCookieManager(Secret),
+            Microsoft.Extensions.Options.Options.Create(Opts));
+        svc.Login(new LoginRequest { Username = "alice", Password = "dev123456" });
+
+        var ja = svc.Menus(new Dictionary<string, object> { ["sub"] = "USER-A" }, "lab-management-ja");
+        Assert.Single(ja);
+        Assert.Equal("dashboard-ja", ja[0].Id);
+
+        // 六键都在缓存（缺键如实存空树，非键缺失）：base/tw 读到的是「有快照但空」。
+        Assert.Empty(svc.Menus(new Dictionary<string, object> { ["sub"] = "USER-A" }, MenuSnapshotCache.LabAppCode));
+        Assert.Empty(svc.Menus(new Dictionary<string, object> { ["sub"] = "USER-A" }, "lab-management-tw"));
+    }
+
+    [Fact]
     [Trait("Fn", "M01.F04.I02")]
     public void Permissions_returnsAdminFullSet()
     {
@@ -665,6 +689,17 @@ public class AuthServiceTest
             Task.FromResult(new Dictionary<string, List<SaasMenuNode>>
             {
                 [MenuSnapshotCache.LabAppCode] = new() { new SaasMenuNode { Id = "dashboard-zh", Name = "总览" } },
+            });
+    }
+
+    /// <summary>五语补全 stub（2026-12-31）：只产 lab-management-ja 键（alice-ja 语言租户用户形态）。</summary>
+    private class JaOnlyMenusMeClient : NoopSaasMeClient
+    {
+        public override Task<Dictionary<string, List<SaasMenuNode>>> ListMyMenusMapAsync(
+            string saasAccessToken, CancellationToken ct = default) =>
+            Task.FromResult(new Dictionary<string, List<SaasMenuNode>>
+            {
+                ["lab-management-ja"] = new() { new SaasMenuNode { Id = "dashboard-ja", Name = "ダッシュボード" } },
             });
     }
 

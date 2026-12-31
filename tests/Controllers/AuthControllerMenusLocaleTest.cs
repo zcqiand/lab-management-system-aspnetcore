@@ -31,7 +31,26 @@ public class AuthControllerMenusLocaleTest
             AuthController.MenusAppCodeFrom("zh-CN,zh;q=0.9,en;q=0.8"));
         Assert.Equal(
             Lab.AspNetCore.Auth.Sso.MenuSnapshotCache.LabAppCode,
-            AuthController.MenusAppCodeFrom("ja-JP"));
+            AuthController.MenusAppCodeFrom("xx-YY,garbage!!;q=0.1"));
+    }
+
+    // 五语补全（2026-12-31）：AL 全标签透传——zh-TW 不能被首主子标签截成 zh。
+    [Fact]
+    [Trait("Fn", "M01.F04.I01")]
+    public void MenusAppCodeFrom_fiveLocaleHeaders_pickPerLocaleKeys()
+    {
+        Assert.Equal(
+            "lab-management-ja",
+            AuthController.MenusAppCodeFrom("ja-JP,ja;q=0.9"));
+        Assert.Equal(
+            "lab-management-tw",
+            AuthController.MenusAppCodeFrom("zh-TW,zh;q=0.9"));
+        Assert.Equal(
+            "lab-management-de",
+            AuthController.MenusAppCodeFrom("de-DE,de;q=0.9"));
+        Assert.Equal(
+            "lab-management-es",
+            AuthController.MenusAppCodeFrom("es-ES,es;q=0.9"));
     }
 
     [Fact]

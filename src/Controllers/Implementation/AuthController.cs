@@ -83,8 +83,9 @@ public sealed class AuthController(AuthService service) : AuthControllerBase
         User.Claims.ToDictionary(c => c.Type, c => (object)c.Value);
 
     /// <summary>
-    /// B 案 menus 选键：Accept-Language 首主子标签（逗号切首段 → 分号截 → trim → 按 - 截
-    /// 主子标签）→ <see cref="Auth.Sso.MenuSnapshotCache.AppCodeForLocale"/>；无头/乱值回退 base 键。
+    /// B 案 menus 选键：Accept-Language 首段（逗号切首段 → 分号截 → trim）**全标签**
+    /// 透传 <see cref="Auth.Sso.MenuSnapshotCache.AppCodeForLocale"/>——zh-TW 不能被截成
+    /// zh（tw 键永远选不中的实付指纹）；无头/乱值回退 base 键。
     /// </summary>
     internal static string MenusAppCodeFrom(string? header)
     {
@@ -93,7 +94,7 @@ public sealed class AuthController(AuthService service) : AuthControllerBase
             return Auth.Sso.MenuSnapshotCache.AppCodeForLocale(null);
         }
         var head = header.Split(',')[0].Split(';')[0].Trim();
-        return Auth.Sso.MenuSnapshotCache.AppCodeForLocale(head.Split('-')[0]);
+        return Auth.Sso.MenuSnapshotCache.AppCodeForLocale(head);
     }
 
     private string MenusAppCode() => MenusAppCodeFrom(Request.Headers["Accept-Language"].ToString());
