@@ -37,13 +37,13 @@ namespace Lab.AspNetCore.Controllers.Generated
         public System.Collections.Generic.List<Contract> Items { get; set; } = new System.Collections.Generic.List<Contract>();
 
         /// <summary>
-        /// 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+        /// 通用分页参数；具体语义以各 op 级 @doc 为准。
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("page")]
         public int Page { get; set; }
 
         /// <summary>
-        /// 当前实现仅回显，不切片。
+        /// 通用分页参数；具体语义以各 op 级 @doc 为准。
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("pageSize")]
         public int PageSize { get; set; }
